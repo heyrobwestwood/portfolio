@@ -5,15 +5,26 @@ import PasswordGate from '../components/PasswordGate.astro';
 ---
 
 <BaseLayout title="Teaching — Robert Westwood">
-	<PageTitle>Teaching</PageTitle>
+	<PageTitle>Design Education</PageTitle>
 	<PasswordGate>
 		<section class="teaching container">
-			<p class="copy intro">
-				Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt
-				ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco
-				laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in
-				voluptate velit esse cillum dolore eu fugiat nulla pariatur.
-			</p>
+			<div class="block">
+				<p class="copy">
+					For the past decade, I have taught design methodology and mentored emerging designers as they transition into the industry. Teaching allows me to bridge academic theory with real-world execution, helping students sharpen their craft, navigate complex career paths, and build the confidence to ship great work.
+				</p>
+				<p class="copy">
+					As an instructor and mentor at Emily Carr University and Vancouver Film School, I teach courses across the Digital Design, Game Design, and UI/UX programs. My curriculum focuses on the core pillars of digital product creation, including design thinking, business essentials, storytelling, and cross-functional collaboration. Through capstone mentorship and professional development courses, I help graduates prepare for interviews, enter the workforce, and hit the ground running.
+				</p>
+			</div>
+			<div class="block">
+				<h2 class="page-heading">Speaking &amp; Mentorship</h2>
+				<p class="copy">
+					I regularly speak at industry events hosted by Autodesk, the Vancouver User Experience Group (VanUE), IterateUX, and The X Place, presenting to both local and international audiences. My talks focus on lean design processes, team coaching, navigating burnout, and the evolving role of AI in modern design workflows.
+				</p>
+				<p class="copy">
+					Alongside formal instruction, I actively mentor students and early-career practitioners through the Emily Carr, VFS, and VanUE networks. Supporting the next generation of design leaders is a core part of my practice and a continual source of energy.
+				</p>
+			</div>
 		</section>
 	</PasswordGate>
 </BaseLayout>
@@ -28,7 +39,17 @@ import PasswordGate from '../components/PasswordGate.astro';
 		font-weight: 300;
 		line-height: var(--leading-normal);
 	}
-	.intro {
+	.block {
 		max-width: 48rem;
+	}
+	.block + .block {
+		margin-top: var(--space-section);
+	}
+	/* Type styling comes from the shared .page-heading class; this only sets the spacing */
+	.block h2 {
+		margin-bottom: 1.25rem;
+	}
+	.block .copy + .copy {
+		margin-top: var(--space-4);
 	}
 </style>

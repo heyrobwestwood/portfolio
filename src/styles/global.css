@@ -303,6 +303,18 @@ a {
 	animation: reveal-line 350ms ease-out both;
 }
 
+/* List bullets are part of the li rather than its words, so they fade in (via their colour) with the first line of the item */
+@keyframes reveal-marker {
+	from {
+		color: transparent;
+	}
+}
+
+[data-reveal-marker]::marker {
+	animation: reveal-marker 350ms ease-out both;
+	animation-delay: var(--marker-delay, 0ms);
+}
+
 @media (prefers-reduced-motion: reduce) {
 	[data-reveal-pending] {
 		opacity: 1;
