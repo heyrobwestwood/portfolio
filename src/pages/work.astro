@@ -2,18 +2,102 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PageTitle from '../components/PageTitle.astro';
 import PasswordGate from '../components/PasswordGate.astro';
+import LinkCard from '../components/LinkCard.astro';
+
+// Each row of the grid: a category heading and its three projects
+const groups = [
+	{
+		id: 'technology',
+		title: 'Technology',
+		projects: [
+			{
+				name: 'Unity Hub',
+				summary: 'Setting the bar for creator platform experiences',
+				org: 'Unity Technologies',
+			},
+			{
+				name: 'Dimension of Heroes',
+				summary: 'An immersive Augmented Reality adventure',
+				org: 'MARVEL / Disney / Lenovo',
+			},
+			{
+				name: 'Gum',
+				summary: 'Making AR content creation available for everyone',
+				org: 'Unity Technologies',
+			},
+		],
+	},
+	{
+		id: 'e-commerce',
+		title: 'E-Commerce',
+		projects: [
+			{
+				name: 'Quick & Easy Pickup',
+				summary: 'Helping shoppers meet their needs during covid-19',
+				org: 'Best Buy',
+			},
+			{
+				name: 'Product Expert Chat',
+				summary: 'Giving people the right advice in the right way',
+				org: 'Best Buy',
+			},
+			{
+				name: 'Authentic Reviews',
+				summary: 'Providing trusted advice for customers',
+				org: 'Best Buy',
+			},
+		],
+	},
+	{
+		id: 'games-culture',
+		title: 'Games & Culture',
+		projects: [
+			{
+				name: 'Dawn of War III',
+				summary: 'The final instalment in the award-winning franchise',
+				org: 'Relic / SEGA / Games Workshop',
+			},
+			{
+				name: 'Transformers Forged to Fight',
+				summary: "Driving success with one of the world's biggest brands",
+				org: 'Kabam / Hasbro',
+			},
+			{
+				name: 'UX Culture Handbook',
+				summary: 'Building resilient and vibrant design culture',
+				org: 'Kabam',
+			},
+		],
+	},
+];
 ---
 
 <BaseLayout title="Work — Robert Westwood">
-	<PageTitle>Work</PageTitle>
+	<PageTitle>Curated Selection of Work</PageTitle>
 	<PasswordGate>
 		<section class="work container">
 			<p class="copy intro">
-				Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt
-				ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco
-				laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in
-				voluptate velit esse cillum dolore eu fugiat nulla pariatur.
+				A collection of shipped products, platform experiences, game titles, and cultural playbooks
+				built alongside high-velocity teams across technology, retail, and entertainment.
 			</p>
+			{groups.map((group) => (
+				<div class="group">
+					<h2 id={`${group.id}-title`}>{group.title}</h2>
+					<ul class="card-grid" aria-labelledby={`${group.id}-title`}>
+						{group.projects.map((project) => (
+							<li>
+								<LinkCard
+									title={project.name}
+									label={project.summary}
+									meta={project.org}
+									cta="See case study"
+									image
+								/>
+							</li>
+						))}
+					</ul>
+				</div>
+			))}
 		</section>
 	</PasswordGate>
 </BaseLayout>
@@ -30,5 +114,32 @@ import PasswordGate from '../components/PasswordGate.astro';
 	}
 	.intro {
 		max-width: 48rem;
+	}
+
+	/* Each category: its heading above a row of three flip cards. Half the usual section spacing above each one,
+	   so the intro and the rows read as one connected list. */
+	.group {
+		margin-top: calc(var(--space-section) * 0.5);
+	}
+
+	.group h2 {
+		margin-block: 0 var(--space-6);
+		font-size: var(--text-heading);
+	}
+
+	/* Same grid as What I'm Most Passionate About on the home page: three across, stacking on phones */
+	.card-grid {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: var(--space-4);
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	@media (max-width: 30rem) {
+		.card-grid {
+			grid-template-columns: 1fr;
+		}
 	}
 </style>

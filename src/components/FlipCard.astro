@@ -1,0 +1,182 @@
+---
+// Flip card shared by the home page (Design Expertise) and the Work page.
+// The front has an optional icon (the "icon" slot), the title, and a "Flip for more" hint; the back has the description,
+// and an optional small line under it (such as the company on the Work page).
+// Render it inside an <li>; the page sets the grid and resets the li's card styling.
+interface Props {
+	title: string;
+	description: string;
+	meta?: string;
+}
+
+const { title, description, meta } = Astro.props;
+const hasIcon = Astro.slots.has('icon');
+---
+
+<div class="flip" role="button" tabindex="0" aria-pressed="false">
+	<div class="flip-inner">
+		<div class="face front">
+			{hasIcon && <span class="icon" aria-hidden="true"><slot name="icon" /></span>}
+			<p class="stat stat-title">{title}</p>
+			<p class="flip-hint sub-copy">Flip for more</p>
+		</div>
+		<div class="face back">
+			<p class="label">{description}</p>
+			{meta && <p class="meta">{meta}</p>}
+		</div>
+	</div>
+</div>
+
+<script>
+	// Click, tap, Enter or Space turns the card over.
+	// The listeners are on the document rather than on each card because on the Work page the cards don't exist when this runs
+	// on the built site (PasswordGate adds them after decrypting), and the line-by-line reveal re-creates them once it finishes.
+	const toggle = (card: Element) => {
+		const flipped = card.classList.toggle('is-flipped');
+		card.setAttribute('aria-pressed', String(flipped));
+	};
+
+	document.addEventListener('click', (e) => {
+		const card = (e.target as Element).closest?.('.flip');
+		if (card) toggle(card);
+	});
+
+	document.addEventListener('keydown', (e) => {
+		const card = e.target as Element;
+		if (!card.matches?.('.flip') || (e.key !== 'Enter' && e.key !== ' ')) return;
+		e.preventDefault();
+		// Holding the key down repeats keydown; only the first press should flip the card
+		if (!e.repeat) toggle(card);
+	});
+</script>
+
+<style>
+	/* The big title is on the front and the description on the back.
+	   Both faces share one grid cell, so every card is as tall as its longer face and the rows stay even.
+	   The card chrome (background, radius) is on the faces so it flips with them.
+	   .flip stays still and takes the clicks and hover; only .flip-inner rotates. If the clickable element itself rotated,
+	   its hit area would shrink to a sliver mid-turn, so clicks would miss and the hover glow would flicker. */
+	.flip {
+		display: grid;
+		height: 100%;
+		border-radius: var(--radius);
+		perspective: 1200px;
+		cursor: pointer;
+		/* A quick double-click shouldn't select the text, and a tap shouldn't flash the browser's highlight */
+		user-select: none;
+		-webkit-user-select: none;
+		-webkit-tap-highlight-color: transparent;
+	}
+
+	.flip-inner {
+		display: grid;
+		transform-style: preserve-3d;
+		transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+		will-change: transform;
+	}
+
+	.flip.is-flipped .flip-inner {
+		transform: rotateY(180deg);
+	}
+
+	.face {
+		grid-area: 1 / 1;
+		padding: var(--space-6);
+		background: var(--color-surface);
+		border-radius: var(--radius);
+		-webkit-backface-visibility: hidden;
+		backface-visibility: hidden;
+		/* Lift each face 1px off the shared plane so the two never z-fight (and flicker out) mid-turn */
+		transform: translateZ(1px);
+		transition: box-shadow 0.2s ease-out, background-color 0.2s ease-out;
+	}
+
+	/* Hovering an unflipped card tints its front face 5% toward the secondary color */
+	.flip:not(.is-flipped):hover .front {
+		background: color-mix(in srgb, var(--color-surface), var(--color-secondary) 5%);
+	}
+
+	/* Hovering a card that hasn't been flipped tilts it part of the way over, as a hint that it turns */
+	@media (hover: hover) {
+		.flip:not(.is-flipped):hover .flip-inner {
+			transform: rotateY(10deg);
+			transition-duration: 0.2s;
+		}
+	}
+
+	/* Back face: secondary color with very dark purple copy */
+	.back {
+		transform: rotateY(180deg) translateZ(1px);
+		background: var(--color-secondary);
+	}
+
+	/* Same type as the copy text on the other pages */
+	.back .label {
+		margin: 0;
+		font-size: 1.125rem;
+		font-weight: 300;
+		line-height: var(--leading-normal);
+		color: #1e0f3d;
+	}
+
+	/* Optional small line under the description, in the same dark purple */
+	.back .meta {
+		margin: var(--space-4) 0 0;
+		font-size: var(--text-sm);
+		font-weight: 500;
+		line-height: var(--leading-snug);
+		color: #1e0f3d;
+	}
+
+	/* Soft purple glow, like the home page's linked cards, so the cards read as interactive */
+	.flip:is(:hover, :focus-visible) .face {
+		box-shadow: 0 0 0 1px var(--color-secondary), 0 0 24px color-mix(in srgb, var(--color-secondary) 18%, transparent);
+	}
+
+	/* Title: a phrase-sized heading that fits a card without towering over the text below */
+	.stat-title {
+		margin: 0;
+		font-size: var(--text-xl);
+		line-height: var(--leading-snug);
+		letter-spacing: var(--tracking-tight);
+		text-wrap: balance;
+		color: var(--color-text);
+	}
+
+	/* Icon sits beside the title, centered on the title's first line, in the text color (white on the dark theme).
+	   It is as tall as one line of the title, and its svg is 1em of the title's font size. */
+	.icon {
+		display: flex;
+		align-items: center;
+		height: calc(var(--text-xl) * var(--leading-snug));
+		margin-right: var(--space-3);
+		font-size: var(--text-xl);
+		color: var(--color-text);
+	}
+
+	.icon :global(svg) {
+		width: 1em;
+		height: 1em;
+	}
+
+	/* The front face is a grid: icon and title side by side on the first row, with the hint on the row below so it
+	   can sit at the bottom left, however tall the card is. Without an icon the title takes the whole first row. */
+	.front {
+		display: grid;
+		grid-template-columns: auto 1fr;
+		grid-template-rows: auto 1fr;
+	}
+
+	.front:not(:has(.icon)) .stat-title {
+		grid-column: 1 / -1;
+	}
+
+	/* Hint pinned to the bottom left of the card, spanning both columns; the top padding keeps it clear of the title on short cards.
+	   Type styling comes from .sub-copy. */
+	.flip-hint {
+		grid-column: 1 / -1;
+		align-self: end;
+		margin: 0;
+		padding-top: var(--space-6);
+	}
+</style>

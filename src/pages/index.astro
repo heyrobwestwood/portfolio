@@ -1,11 +1,13 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import FlipCard from '../components/FlipCard.astro';
+import LinkCard from '../components/LinkCard.astro';
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 ---
 
 <BaseLayout>
 	<section class="intro container" id="about">
-		<p class="tagline"><span class="tagline-text"><span class="tagline-word" style="--w:0">Design</span> <span class="tagline-word" style="--w:1">for</span> <span class="tagline-word tagline-accent" style="--w:2">impact</span></span></p>
+		<p class="tagline"><span class="tagline-text"><span class="tagline-word" style="--w:0">Build</span> <span class="tagline-word" style="--w:1">for</span> <span class="tagline-word tagline-accent" style="--w:2">impact</span></span></p>
 		<h1><span class="line">I am an Experience Design Architect, AI builder, and team leader. </span><span class="line">I transform complex systems into intuitive, human-centered experiences. </span><span class="line">My focus is to scale and mentor high-velocity teams that ship the right work.</span></h1>
 		<!-- Headline reveal: runs right after the h1 so it is hidden before first paint, then each wrapped line drops in and fades in one after another.
 		     Words are wrapped temporarily so each one's line can be measured (same idea as the subpages in BaseLayout), then the original markup is restored. -->
@@ -111,37 +113,28 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 		<h2 id="passions-title">What I'm Most Passionate About</h2>
 		<ul class="snapshot-grid cols-3 linked-cards">
 			<li class="snapshot-card">
-				<a class="card-link" href={`${base}/approach/`}>
-					<div class="card-image" aria-hidden="true">
-						<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" /><circle cx="8.5" cy="8.5" r="1.5" /><path d="m21 15-5-5L5 21" /></svg>
-					</div>
-					<div class="card-body">
-						<p class="stat stat-title"><span class="sweep">Solving complexity through design craft</span></p>
-						<p class="sub-copy"><span class="link-sweep">My approach to design</span></p>
-					</div>
-				</a>
+				<LinkCard
+					href={`${base}/approach/`}
+					title="Solving complexity through design craft"
+					cta="My approach to design"
+					image
+				/>
 			</li>
 			<li class="snapshot-card">
-				<a class="card-link" href={`${base}/work/`}>
-					<div class="card-image" aria-hidden="true">
-						<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" /><circle cx="8.5" cy="8.5" r="1.5" /><path d="m21 15-5-5L5 21" /></svg>
-					</div>
-					<div class="card-body">
-						<p class="stat stat-title"><span class="sweep">Building excellent products</span></p>
-						<p class="sub-copy"><span class="link-sweep">See my latest work</span></p>
-					</div>
-				</a>
+				<LinkCard
+					href={`${base}/work/`}
+					title="Building excellent products"
+					cta="See my latest work"
+					image
+				/>
 			</li>
 			<li class="snapshot-card">
-				<a class="card-link" href={`${base}/teaching/`}>
-					<div class="card-image" aria-hidden="true">
-						<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" /><circle cx="8.5" cy="8.5" r="1.5" /><path d="m21 15-5-5L5 21" /></svg>
-					</div>
-					<div class="card-body">
-						<p class="stat stat-title"><span class="sweep">Helping teams and individuals level-up</span></p>
-						<p class="sub-copy"><span class="link-sweep">Shaping design culture</span></p>
-					</div>
-				</a>
+				<LinkCard
+					href={`${base}/teaching/`}
+					title="Helping teams and individuals level-up"
+					cta="Shaping design culture"
+					image
+				/>
 			</li>
 		</ul>
 	</section>
@@ -149,88 +142,52 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 		<h2 id="expertise-title">Design Expertise</h2>
 		<ul class="snapshot-grid cols-3 expertise">
 			<li class="snapshot-card">
-				<div class="flip" role="button" tabindex="0" aria-pressed="false">
-					<div class="flip-inner">
-						<div class="face front">
-							<span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5 9-5Z" /><path d="m3 13 9 5 9-5" /></svg></span>
-							<p class="stat stat-title">Enterprise Systems &amp; Platform Architecture</p>
-							<p class="flip-hint sub-copy">Flip for more</p>
-						</div>
-						<div class="face back">
-							<p class="label">Moving beyond single-screen usability to design cohesive, multi-product ecosystems. Contemporary design leaders must untangle deep technical complexity, establish scalable governance, and architect foundational patterns that allow entire organizations to build consistently.</p>
-						</div>
-					</div>
-				</div>
+				<FlipCard
+					title="Enterprise Systems & Platform Architecture"
+					description="Moving beyond single-screen usability to design cohesive, multi-product ecosystems. Contemporary design leaders must untangle deep technical complexity, establish scalable governance, and architect foundational patterns that allow entire organizations to build consistently."
+				>
+					<svg slot="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5 9-5Z" /><path d="m3 13 9 5 9-5" /></svg>
+				</FlipCard>
 			</li>
 			<li class="snapshot-card">
-				<div class="flip" role="button" tabindex="0" aria-pressed="false">
-					<div class="flip-inner">
-						<div class="face front">
-							<span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m8 7-5 5 5 5" /><path d="m16 7 5 5-5 5" /><path d="m14 4-4 16" /></svg></span>
-							<p class="stat stat-title">AI-Native Workflows &amp; Code Prototyping</p>
-							<p class="flip-hint sub-copy">Flip for more</p>
-						</div>
-						<div class="face back">
-							<p class="label">Closing the gap between design intent and production reality. Modern leaders do not just oversee static design files; they leverage AI tools to prototype directly in code, validate technical constraints early, and fundamentally accelerate how their teams align and ship.</p>
-						</div>
-					</div>
-				</div>
+				<FlipCard
+					title="AI-Native Workflows & Code Prototyping"
+					description="Closing the gap between design intent and production reality. Modern leaders do not just oversee static design files; they leverage AI tools to prototype directly in code, validate technical constraints early, and fundamentally accelerate how their teams align and ship."
+				>
+					<svg slot="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m8 7-5 5 5 5" /><path d="m16 7 5 5-5 5" /><path d="m14 4-4 16" /></svg>
+				</FlipCard>
 			</li>
 			<li class="snapshot-card">
-				<div class="flip" role="button" tabindex="0" aria-pressed="false">
-					<div class="flip-inner">
-						<div class="face front">
-							<span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="2" /><circle cx="5" cy="19" r="2" /><circle cx="19" cy="19" r="2" /><path d="M12 7v4m0 0-6 6m6-6 6 6" /></svg></span>
-							<p class="stat stat-title">Cross-Functional Orchestration &amp; Team Scaling</p>
-							<p class="flip-hint sub-copy">Flip for more</p>
-						</div>
-						<div class="face back">
-							<p class="label">Designing the operational environment as intentionally as the product itself. This requires aligning Product, Engineering, and Architecture triads to eliminate corporate silos, while simultaneously mentoring emerging talent and cultivating a high-velocity, resilient design culture.</p>
-						</div>
-					</div>
-				</div>
+				<FlipCard
+					title="Cross-Functional Orchestration & Team Scaling"
+					description="Designing the operational environment as intentionally as the product itself. This requires aligning Product, Engineering, and Architecture triads to eliminate corporate silos, while simultaneously mentoring emerging talent and cultivating a high-velocity, resilient design culture."
+				>
+					<svg slot="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="2" /><circle cx="5" cy="19" r="2" /><circle cx="19" cy="19" r="2" /><path d="M12 7v4m0 0-6 6m6-6 6 6" /></svg>
+				</FlipCard>
 			</li>
 			<li class="snapshot-card">
-				<div class="flip" role="button" tabindex="0" aria-pressed="false">
-					<div class="flip-inner">
-						<div class="face front">
-							<span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m3 17 6-6 4 4 8-8" /><path d="M15 7h6v6" /></svg></span>
-							<p class="stat stat-title">Commercial Strategy &amp; Value Realization</p>
-							<p class="flip-hint sub-copy">Flip for more</p>
-						</div>
-						<div class="face back">
-							<p class="label">Speaking the language of the executive suite. Design leadership today requires tying every architectural decision directly to market differentiation, product strategy, and measurable business ROI, rather than treating user empathy in isolation.</p>
-						</div>
-					</div>
-				</div>
+				<FlipCard
+					title="Commercial Strategy & Value Realization"
+					description="Speaking the language of the executive suite. Design leadership today requires tying every architectural decision directly to market differentiation, product strategy, and measurable business ROI, rather than treating user empathy in isolation."
+				>
+					<svg slot="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m3 17 6-6 4 4 8-8" /><path d="M15 7h6v6" /></svg>
+				</FlipCard>
 			</li>
 			<li class="snapshot-card">
-				<div class="flip" role="button" tabindex="0" aria-pressed="false">
-					<div class="flip-inner">
-						<div class="face front">
-							<span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" /></svg></span>
-							<p class="stat stat-title">Foundational Craft &amp; Design Rigor</p>
-							<p class="flip-hint sub-copy">Flip for more</p>
-						</div>
-						<div class="face back">
-							<p class="label">Setting an uncompromising bar for usability, accessibility, and visual clarity. Even as AI accelerates how quickly teams ship, contemporary leaders anchor their organizations in core human-centered principles, ensuring every interaction remains intuitive, intentional, and built to last.</p>
-						</div>
-					</div>
-				</div>
+				<FlipCard
+					title="Foundational Craft & Design Rigor"
+					description="Setting an uncompromising bar for usability, accessibility, and visual clarity. Even as AI accelerates how quickly teams ship, contemporary leaders anchor their organizations in core human-centered principles, ensuring every interaction remains intuitive, intentional, and built to last."
+				>
+					<svg slot="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" /></svg>
+				</FlipCard>
 			</li>
 			<li class="snapshot-card">
-				<div class="flip" role="button" tabindex="0" aria-pressed="false">
-					<div class="flip-inner">
-						<div class="face front">
-							<span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7" /><path d="m21 21-4.3-4.3" /></svg></span>
-							<p class="stat stat-title">Rapid Research &amp; Continuous Validation</p>
-							<p class="flip-hint sub-copy">Flip for more</p>
-						</div>
-						<div class="face back">
-							<p class="label">Replacing slow, siloed research cycles with high-velocity discovery. By embedding lightweight testing and continuous user feedback directly into the build process, leaders pressure-test assumptions early, de-risk product bets, and keep teams tightly aligned with validated human needs.</p>
-						</div>
-					</div>
-				</div>
+				<FlipCard
+					title="Rapid Research & Continuous Validation"
+					description="Replacing slow, siloed research cycles with high-velocity discovery. By embedding lightweight testing and continuous user feedback directly into the build process, leaders pressure-test assumptions early, de-risk product bets, and keep teams tightly aligned with validated human needs."
+				>
+					<svg slot="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7" /><path d="m21 21-4.3-4.3" /></svg>
+				</FlipCard>
 			</li>
 		</ul>
 	</section>
@@ -238,40 +195,40 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 		<h2 id="snapshot-title">Leadership &amp; Impact Snapshot</h2>
 		<ul class="snapshot-grid linked-cards">
 			<li class="snapshot-card">
-				<a class="card-link" href={`${base}/work/`}>
-					<div class="card-body">
-						<p class="stat"><span class="sweep">$93M</span></p>
-						<p class="label">Revenue lift from rapidly scaling Best Buy's pickup experience during COVID-19.</p>
-						<p class="cta sub-copy"><span class="link-sweep">See case study</span></p>
-					</div>
-				</a>
+				<LinkCard
+					href={`${base}/work/`}
+					title="$93M"
+					label="Revenue lift from rapidly scaling Best Buy's pickup experience during COVID-19."
+					cta="See case study"
+					big
+				/>
 			</li>
 			<li class="snapshot-card">
-				<a class="card-link" href={`${base}/work/`}>
-					<div class="card-body">
-						<p class="stat"><span class="sweep">+100K</span></p>
-						<p class="label">New creators onboarded through a cloud-connected overhaul of the Unity Hub platform.</p>
-						<p class="cta sub-copy"><span class="link-sweep">See case study</span></p>
-					</div>
-				</a>
+				<LinkCard
+					href={`${base}/work/`}
+					title="+100K"
+					label="New creators onboarded through a cloud-connected overhaul of the Unity Hub platform."
+					cta="See case study"
+					big
+				/>
 			</li>
 			<li class="snapshot-card">
-				<a class="card-link" href={`${base}/work/`}>
-					<div class="card-body">
-						<p class="stat"><span class="sweep">+52%</span></p>
-						<p class="label">Customer conversion lift from connecting online shoppers directly with in-store product experts.</p>
-						<p class="cta sub-copy"><span class="link-sweep">See case study</span></p>
-					</div>
-				</a>
+				<LinkCard
+					href={`${base}/work/`}
+					title="+52%"
+					label="Customer conversion lift from connecting online shoppers directly with in-store product experts."
+					cta="See case study"
+					big
+				/>
 			</li>
 			<li class="snapshot-card">
-				<a class="card-link" href={`${base}/work/`}>
-					<div class="card-body">
-						<p class="stat"><span class="sweep">+270%</span></p>
-						<p class="label">Surge in review platform engagement after rebuilding BestBuy.ca's customer-voice ecosystem.</p>
-						<p class="cta sub-copy"><span class="link-sweep">See case study</span></p>
-					</div>
-				</a>
+				<LinkCard
+					href={`${base}/work/`}
+					title="+270%"
+					label="Surge in review platform engagement after rebuilding BestBuy.ca's customer-voice ecosystem."
+					cta="See case study"
+					big
+				/>
 			</li>
 		</ul>
 	</section>
@@ -473,147 +430,10 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 		border-radius: var(--radius);
 	}
 
-	/* Linked cards (the passion cards and the Leadership & Impact cards) link to other pages. On hover or keyboard focus the card floats up
-	   and glows softly, its large text sweeps to amber, and its link text gets the header-link treatment. */
+	/* Linked cards (the passion cards and the Leadership & Impact cards): see LinkCard.astro. The card chrome is on the link, so the li has none. */
 	.linked-cards .snapshot-card {
 		padding: 0;
-		transition: transform 0.2s ease-out, box-shadow 0.2s ease-out;
-	}
-
-	/* The link fills the whole card so the entire card is clickable; the image runs edge to edge and the text sits in .card-body */
-	.linked-cards .card-link {
-		display: flex;
-		flex-direction: column;
-		height: 100%;
-		border-radius: inherit;
-		color: inherit;
-		text-decoration: none;
-	}
-
-	/* Fills the card below the image so a link at the bottom lines up across a row */
-	.linked-cards .card-body {
-		display: flex;
-		flex: 1;
-		flex-direction: column;
-		padding: 0 var(--space-6) var(--space-6);
-	}
-
-	/* Cards without an image start with the same padding on top as on the sides */
-	.linked-cards .card-body:first-child {
-		padding-top: var(--space-6);
-	}
-
-	/* "See case study": the header-link effect, pinned to the bottom left of the card. Type styling comes from .sub-copy. */
-	.linked-cards .cta {
-		margin: auto 0 0;
-		padding-top: var(--space-4);
-	}
-
-	/* Edge to edge at the top of the card, with its top corners following the card's rounded corners */
-	.linked-cards .card-image {
-		flex: none;
-		border-radius: var(--radius) var(--radius) 0 0;
-	}
-
-	.linked-cards .snapshot-card:is(:hover, :focus-within) {
-		transform: translateY(-8px);
-		box-shadow: 0 0 0 1px var(--color-secondary), 0 0 24px color-mix(in srgb, var(--color-secondary) 18%, transparent);
-	}
-
-	/* Card title: the same two-tone gradient sweep as the headline sentences. The text is painted amber on the left and white on the right,
-	   and hovering the card slides the gradient so the text turns amber left to right (and back on mouse-off). */
-	.linked-cards .sweep {
-		background-image: linear-gradient(to right, var(--color-primary) 50%, var(--color-text) 50%);
-		background-size: 200% 100%;
-		background-position: 100% 0;
-		-webkit-background-clip: text;
-		background-clip: text;
-		-webkit-text-fill-color: transparent;
-		color: transparent;
-		transition: background-position 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-	}
-
-	.linked-cards .snapshot-card:is(:hover, :focus-within) .sweep {
-		background-position: 0 0;
-	}
-
-	/* Card subtext: the same effect as the header links (.hover-sweep in global.css), triggered by hovering the card.
-	   The text sweeps to amber while an amber underline grows in from the left. */
-	.linked-cards .link-sweep {
-		--rest: var(--color-muted);
-		position: relative;
-		display: inline-block;
-		background-image: linear-gradient(to right, var(--color-primary) 50%, var(--rest) 50%);
-		background-size: 200% 100%;
-		background-position: 100% 0;
-		-webkit-background-clip: text;
-		background-clip: text;
-		-webkit-text-fill-color: transparent;
-		color: transparent;
-		transition: background-position 0.133s ease-out;
-	}
-
-	.linked-cards .link-sweep::after {
-		content: '';
-		position: absolute;
-		left: 0;
-		bottom: 0.1em;
-		width: 100%;
-		height: 1px;
-		background: var(--color-primary);
-		transform: scaleX(0);
-		transform-origin: left;
-		transition: transform 0.133s ease-out;
-	}
-
-	.linked-cards .snapshot-card:is(:hover, :focus-within) .link-sweep {
-		background-position: 0 0;
-	}
-
-	.linked-cards .snapshot-card:is(:hover, :focus-within) .link-sweep::after {
-		transform: scaleX(1);
-	}
-
-	.snapshot-card .stat {
-		margin: 0 0 var(--space-2);
-		font-size: var(--text-2xl);
-		line-height: var(--leading-tight);
-		color: var(--color-text);
-	}
-
-	/* Image slot at the top of a card. Shows a neutral placeholder; swap the div for an <img class="card-image"> and it fills the same box. */
-	.card-image {
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		width: 100%;
-		aspect-ratio: 16 / 10;
-		margin-bottom: var(--space-6);
-		object-fit: cover;
-		background: color-mix(in srgb, var(--color-text) 8%, var(--color-surface));
-		border-radius: calc(var(--radius) - 2px);
-		color: var(--color-muted);
-	}
-
-	.card-image svg {
-		width: 2.5rem;
-		height: 2.5rem;
-		opacity: 0.6;
-	}
-
-	/* Words instead of a number: a smaller, snugger size so a phrase fits a card without towering over the text below */
-	.snapshot-card .stat-title {
-		font-size: var(--text-xl);
-		line-height: var(--leading-snug);
-		letter-spacing: var(--tracking-tight);
-		text-wrap: balance;
-	}
-
-	.snapshot-card .label {
-		margin: 0;
-		font-size: var(--text-sm);
-		line-height: var(--leading-snug);
-		color: var(--color-muted);
+		background: none;
 	}
 
 	/* Testimonials: an amber opening quote mark, the quote, then the credit pinned to the bottom of the card
@@ -667,119 +487,11 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 		border-top: 1px solid var(--color-border);
 	}
 
-	/* Design Expertise: flip cards. The big title is on the front and the description on the back.
-	   Both faces share one grid cell, so every card is as tall as its longer face and the rows stay even.
-	   The card chrome (background, border, radius) moves from the li onto the faces so it flips with them.
-	   .flip stays still and takes the clicks and hover; only .flip-inner rotates. If the clickable element itself rotated,
-	   its hit area would shrink to a sliver mid-turn, so clicks would miss and the hover glow would flicker. */
+	/* Design Expertise: flip cards (see FlipCard.astro). The card chrome is on the card faces, so the li has none. */
 	.expertise .snapshot-card {
 		padding: 0;
 		background: none;
 		border: 0;
-	}
-
-	.expertise .flip {
-		display: grid;
-		height: 100%;
-		border-radius: var(--radius);
-		perspective: 1200px;
-		cursor: pointer;
-		/* A quick double-click shouldn't select the text, and a tap shouldn't flash the browser's highlight */
-		user-select: none;
-		-webkit-user-select: none;
-		-webkit-tap-highlight-color: transparent;
-	}
-
-	.expertise .flip-inner {
-		display: grid;
-		transform-style: preserve-3d;
-		transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
-		will-change: transform;
-	}
-
-	.expertise .flip.is-flipped .flip-inner {
-		transform: rotateY(180deg);
-	}
-
-	.expertise .face {
-		grid-area: 1 / 1;
-		padding: var(--space-6);
-		background: var(--color-surface);
-		border-radius: var(--radius);
-		-webkit-backface-visibility: hidden;
-		backface-visibility: hidden;
-		/* Lift each face 1px off the shared plane so the two never z-fight (and flicker out) mid-turn */
-		transform: translateZ(1px);
-		transition: box-shadow 0.2s ease-out, background-color 0.2s ease-out;
-	}
-
-	/* Hovering an unflipped card tints its front face 5% toward the secondary color */
-	.expertise .flip:not(.is-flipped):hover .front {
-		background: color-mix(in srgb, var(--color-surface), var(--color-secondary) 5%);
-	}
-
-	/* Hovering a card that hasn't been flipped tilts it part of the way over, as a hint that it turns */
-	@media (hover: hover) {
-		.expertise .flip:not(.is-flipped):hover .flip-inner {
-			transform: rotateY(10deg);
-			transition-duration: 0.2s;
-		}
-	}
-
-	/* Back face: secondary color with very dark purple copy */
-	.expertise .back {
-		transform: rotateY(180deg) translateZ(1px);
-		background: var(--color-secondary);
-	}
-
-	/* Same type as the copy text on the other pages */
-	.expertise .back .label {
-		font-size: 1.125rem;
-		font-weight: 300;
-		line-height: var(--leading-normal);
-		color: #1e0f3d;
-	}
-
-	/* Same soft purple glow as the passion cards, so the cards read as interactive */
-	.expertise .flip:is(:hover, :focus-visible) .face {
-		box-shadow: 0 0 0 1px var(--color-secondary), 0 0 24px color-mix(in srgb, var(--color-secondary) 18%, transparent);
-	}
-
-	.expertise .stat {
-		margin: 0;
-	}
-
-	/* Icon sits beside the title, centered on the title's first line, in the text color (white on the dark theme).
-	   It is as tall as one line of the title, and its svg is 1em of the title's font size. */
-	.expertise .icon {
-		display: flex;
-		align-items: center;
-		height: calc(var(--text-xl) * var(--leading-snug));
-		margin-right: var(--space-3);
-		font-size: var(--text-xl);
-		color: var(--color-text);
-	}
-
-	.expertise .icon svg {
-		width: 1em;
-		height: 1em;
-	}
-
-	/* The front face is a grid: icon and title side by side on the first row, with the hint on the row below so it
-	   can sit at the bottom left, however tall the card is */
-	.expertise .front {
-		display: grid;
-		grid-template-columns: auto 1fr;
-		grid-template-rows: auto 1fr;
-	}
-
-	/* Hint pinned to the bottom left of the card, spanning both columns; the top padding keeps it clear of the title on short cards.
-	   Type styling comes from .sub-copy. */
-	.expertise .flip-hint {
-		grid-column: 1 / -1;
-		align-self: end;
-		margin: 0;
-		padding-top: var(--space-6);
 	}
 
 	@media (max-width: 60rem) {
@@ -819,21 +531,6 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 
 	setSweepDurations();
 	document.fonts.ready.then(setSweepDurations);
-	// Flip cards: click, tap, Enter or Space turns the card over
-	document.querySelectorAll<HTMLElement>('.flip').forEach((card) => {
-		const toggle = () => {
-			const flipped = card.classList.toggle('is-flipped');
-			card.setAttribute('aria-pressed', String(flipped));
-		};
-		card.addEventListener('click', toggle);
-		card.addEventListener('keydown', (e) => {
-			if (e.key === 'Enter' || e.key === ' ') {
-				e.preventDefault();
-				// Holding the key down repeats keydown; only the first press should flip the card
-				if (!e.repeat) toggle();
-			}
-		});
-	});
 
 	const headline = document.querySelector('h1');
 	if (headline) new ResizeObserver(setSweepDurations).observe(headline);
