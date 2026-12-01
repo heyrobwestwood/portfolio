@@ -3,6 +3,7 @@
 // The front has an optional icon (the "icon" slot), the title, and a "Flip for more" hint; the back has the description,
 // and an optional small line under it (such as the company on the Work page).
 // Render it inside an <li>; the page sets the grid and resets the li's card styling.
+// A page that uses it must also import ../scripts/flip-cards in its own <script>, or the cards won't turn over.
 interface Props {
 	title: string;
 	description: string;
@@ -27,28 +28,7 @@ const hasIcon = Astro.slots.has('icon');
 	</div>
 </div>
 
-<script>
-	// Click, tap, Enter or Space turns the card over.
-	// The listeners are on the document rather than on each card because on the Work page the cards don't exist when this runs
-	// on the built site (PasswordGate adds them after decrypting), and the line-by-line reveal re-creates them once it finishes.
-	const toggle = (card: Element) => {
-		const flipped = card.classList.toggle('is-flipped');
-		card.setAttribute('aria-pressed', String(flipped));
-	};
-
-	document.addEventListener('click', (e) => {
-		const card = (e.target as Element).closest?.('.flip');
-		if (card) toggle(card);
-	});
-
-	document.addEventListener('keydown', (e) => {
-		const card = e.target as Element;
-		if (!card.matches?.('.flip') || (e.key !== 'Enter' && e.key !== ' ')) return;
-		e.preventDefault();
-		// Holding the key down repeats keydown; only the first press should flip the card
-		if (!e.repeat) toggle(card);
-	});
-</script>
+<!-- The flip behaviour is in src/scripts/flip-cards.ts, imported by each page that uses these cards (see the note there) -->
 
 <style>
 	/* The big title is on the front and the description on the back.

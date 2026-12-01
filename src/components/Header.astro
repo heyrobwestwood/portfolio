@@ -169,4 +169,11 @@ const currentPath = Astro.url.pathname.replace(/\/?$/, '/');
 	:global(body:has([data-password-gate])) .gate-notice {
 		display: block;
 	}
+
+	/* While the password screen is showing, the menu items and the divider before them are hidden (only the wordmark and theme toggle stay).
+	   They return once it is gone, or never leave when the password was already entered this session (the screen is hidden before the first paint). */
+	:global(body:has(#password-screen:not([hidden]))) .divider,
+	:global(body:has(#password-screen:not([hidden]))) nav {
+		display: none;
+	}
 </style>

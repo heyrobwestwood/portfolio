@@ -2,291 +2,181 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import FlipCard from '../components/FlipCard.astro';
 import LinkCard from '../components/LinkCard.astro';
+import PasswordGate from '../components/PasswordGate.astro';
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 ---
 
 <BaseLayout>
-	<section class="intro container" id="about">
-		<p class="tagline"><span class="tagline-text"><span class="tagline-word" style="--w:0">Build</span> <span class="tagline-word" style="--w:1">for</span> <span class="tagline-word tagline-accent" style="--w:2">impact</span></span></p>
-		<h1><span class="line">I am an Experience Design Architect, AI builder, and team leader. </span><span class="line">I transform complex systems into intuitive, human-centered experiences. </span><span class="line">My focus is to scale and mentor high-velocity teams that ship the right work.</span></h1>
-		<!-- Headline reveal: runs right after the h1 so it is hidden before first paint, then each wrapped line drops in and fades in one after another.
-		     Words are wrapped temporarily so each one's line can be measured (same idea as the subpages in BaseLayout), then the original markup is restored. -->
-		<script is:inline>
-			(() => {
-				const h1 = document.currentScript.previousElementSibling;
-				if (!h1 || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-				const START = 900 + 300; // the tagline (two 150ms word staggers + a 600ms fade), plus a 300ms pause before the headline starts
-				const STAGGER = 80;
-				const DURATION = 600; // long enough that the fade reads as a fade
-				const GAP = 300; // pause after the headline, and again after the next heading
-				const root = document.documentElement;
-				h1.style.opacity = '0';
-				// Hides the first section below until the headline has finished (see .intro-anim in the styles)
-				root.classList.add('intro-anim', 'reveal-anim');
-				const run = () => {
-					const lines = [...h1.querySelectorAll('.line')];
-					const originals = lines.map((line) => [...line.childNodes].map((n) => n.cloneNode(true)));
-					const words = [];
-					for (const line of lines) {
-						const text = line.firstChild;
-						const fragment = document.createDocumentFragment();
-						for (const part of text.data.split(/(\s+)/)) {
-							if (!part) continue;
-							if (!part.trim()) {
-								fragment.append(part);
-								continue;
-							}
-							const word = document.createElement('span');
-							word.textContent = part;
-							// The sentence's text is painted by its own background gradient (transparent fill), which a child's
-							// opacity can't affect. So for the reveal each word paints itself in the resting color instead.
-							word.style.webkitTextFillColor = 'var(--rest)';
-							fragment.append(word);
-							words.push(word);
-						}
-						line.style.backgroundImage = 'none';
-						line.replaceChildren(fragment);
-					}
-					// Number the visual lines by each word's position, top to bottom
-					let row = -1;
-					let rowTop = -Infinity;
-					const timings = words.map((word) => {
-						const top = word.getBoundingClientRect().top;
-						if (top - rowTop > 4) {
-							row++;
-							rowTop = top;
-						}
-						return row;
-					});
-					h1.style.opacity = '';
-					words.forEach((word, i) => {
-						word.animate(
-							[{ opacity: 0 }, { opacity: 1 }],
-							{ duration: DURATION, delay: START + timings[i] * STAGGER, easing: 'ease-out', fill: 'backwards' },
-						);
-					});
-					// Then the first section: its heading after a pause, and its cards after another
-					const headlineEnd = START + row * STAGGER + DURATION;
-					const next = document.querySelector('.intro + .snapshot');
-					const drop = (el, delay) => {
-						el.animate(
-							[{ opacity: 0, transform: 'translateY(-1.25rem)' }, { opacity: 1, transform: 'none' }],
-							{ duration: DURATION, delay, easing: 'ease-out', fill: 'backwards' },
-						);
-					};
-					const headingDelay = headlineEnd + GAP;
-					// Every section uses this same sequence: the heading, a pause, then the cards one after another
-					const revealSection = (section, delay) => {
-						const heading = section.querySelector('h2');
-						const cards = section.querySelectorAll('.snapshot-card');
-						if (heading) drop(heading, delay);
-						cards.forEach((card, i) => drop(card, delay + GAP + i * STAGGER));
-						section.classList.add('revealed');
-					};
-					let firstEnd = 0;
-					if (next) {
-						revealSection(next, headingDelay);
-						firstEnd = performance.now() + headingDelay + GAP + (next.querySelectorAll('.snapshot-card').length - 1) * STAGGER + DURATION;
-					}
-					// The sections below reveal the same way as they scroll into view (waiting for the first section if they are already visible)
-					const later = document.querySelectorAll('.intro + .snapshot ~ .snapshot');
-					const observer = new IntersectionObserver((entries) => {
-						for (const entry of entries) {
-							if (!entry.isIntersecting) continue;
-							observer.unobserve(entry.target);
-							const wait = firstEnd - performance.now();
-							revealSection(entry.target, wait > 0 ? wait + GAP : 0);
-						}
-					}, { rootMargin: '0px 0px -10% 0px' });
-					later.forEach((section) => observer.observe(section));
-					root.classList.remove('intro-anim');
-					setTimeout(() => lines.forEach((line, i) => {
-						line.replaceChildren(...originals[i]);
-						line.style.backgroundImage = '';
-					}), START + row * STAGGER + DURATION + 100);
-				};
-				document.fonts.ready.then(run);
-			})();
-		</script>
-	</section>
-	<section class="snapshot container" aria-labelledby="passions-title">
-		<h2 id="passions-title">What I'm Most Passionate About</h2>
-		<ul class="snapshot-grid cols-3 linked-cards">
-			<li class="snapshot-card">
-				<LinkCard
-					href={`${base}/approach/`}
-					title="Solving complexity through design craft"
-					cta="My approach to design"
-					image
-				/>
-			</li>
-			<li class="snapshot-card">
-				<LinkCard
-					href={`${base}/work/`}
-					title="Building excellent products"
-					cta="See my latest work"
-					image
-				/>
-			</li>
-			<li class="snapshot-card">
-				<LinkCard
-					href={`${base}/teaching/`}
-					title="Helping teams and individuals level-up"
-					cta="Shaping design culture"
-					image
-				/>
-			</li>
-		</ul>
-	</section>
-	<section class="snapshot container" aria-labelledby="expertise-title">
-		<h2 id="expertise-title">Design Expertise</h2>
-		<ul class="snapshot-grid cols-3 expertise">
-			<li class="snapshot-card">
-				<FlipCard
-					title="Enterprise Systems & Platform Architecture"
-					description="Moving beyond single-screen usability to design cohesive, multi-product ecosystems. Contemporary design leaders must untangle deep technical complexity, establish scalable governance, and architect foundational patterns that allow entire organizations to build consistently."
-				>
-					<svg slot="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5 9-5Z" /><path d="m3 13 9 5 9-5" /></svg>
-				</FlipCard>
-			</li>
-			<li class="snapshot-card">
-				<FlipCard
-					title="AI-Native Workflows & Code Prototyping"
-					description="Closing the gap between design intent and production reality. Modern leaders do not just oversee static design files; they leverage AI tools to prototype directly in code, validate technical constraints early, and fundamentally accelerate how their teams align and ship."
-				>
-					<svg slot="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m8 7-5 5 5 5" /><path d="m16 7 5 5-5 5" /><path d="m14 4-4 16" /></svg>
-				</FlipCard>
-			</li>
-			<li class="snapshot-card">
-				<FlipCard
-					title="Cross-Functional Orchestration & Team Scaling"
-					description="Designing the operational environment as intentionally as the product itself. This requires aligning Product, Engineering, and Architecture triads to eliminate corporate silos, while simultaneously mentoring emerging talent and cultivating a high-velocity, resilient design culture."
-				>
-					<svg slot="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="2" /><circle cx="5" cy="19" r="2" /><circle cx="19" cy="19" r="2" /><path d="M12 7v4m0 0-6 6m6-6 6 6" /></svg>
-				</FlipCard>
-			</li>
-			<li class="snapshot-card">
-				<FlipCard
-					title="Commercial Strategy & Value Realization"
-					description="Speaking the language of the executive suite. Design leadership today requires tying every architectural decision directly to market differentiation, product strategy, and measurable business ROI, rather than treating user empathy in isolation."
-				>
-					<svg slot="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m3 17 6-6 4 4 8-8" /><path d="M15 7h6v6" /></svg>
-				</FlipCard>
-			</li>
-			<li class="snapshot-card">
-				<FlipCard
-					title="Foundational Craft & Design Rigor"
-					description="Setting an uncompromising bar for usability, accessibility, and visual clarity. Even as AI accelerates how quickly teams ship, contemporary leaders anchor their organizations in core human-centered principles, ensuring every interaction remains intuitive, intentional, and built to last."
-				>
-					<svg slot="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" /></svg>
-				</FlipCard>
-			</li>
-			<li class="snapshot-card">
-				<FlipCard
-					title="Rapid Research & Continuous Validation"
-					description="Replacing slow, siloed research cycles with high-velocity discovery. By embedding lightweight testing and continuous user feedback directly into the build process, leaders pressure-test assumptions early, de-risk product bets, and keep teams tightly aligned with validated human needs."
-				>
-					<svg slot="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7" /><path d="m21 21-4.3-4.3" /></svg>
-				</FlipCard>
-			</li>
-		</ul>
-	</section>
-	<section class="snapshot container" aria-labelledby="snapshot-title">
-		<h2 id="snapshot-title">Leadership &amp; Impact Snapshot</h2>
-		<ul class="snapshot-grid linked-cards">
-			<li class="snapshot-card">
-				<LinkCard
-					href={`${base}/work/`}
-					title="$93M"
-					label="Revenue lift from rapidly scaling Best Buy's pickup experience during COVID-19."
-					cta="See case study"
-					big
-				/>
-			</li>
-			<li class="snapshot-card">
-				<LinkCard
-					href={`${base}/work/`}
-					title="+100K"
-					label="New creators onboarded through a cloud-connected overhaul of the Unity Hub platform."
-					cta="See case study"
-					big
-				/>
-			</li>
-			<li class="snapshot-card">
-				<LinkCard
-					href={`${base}/work/`}
-					title="+52%"
-					label="Customer conversion lift from connecting online shoppers directly with in-store product experts."
-					cta="See case study"
-					big
-				/>
-			</li>
-			<li class="snapshot-card">
-				<LinkCard
-					href={`${base}/work/`}
-					title="+270%"
-					label="Surge in review platform engagement after rebuilding BestBuy.ca's customer-voice ecosystem."
-					cta="See case study"
-					big
-				/>
-			</li>
-		</ul>
-	</section>
-	<section class="snapshot container" aria-labelledby="kind-words-title">
-		<h2 id="kind-words-title">Some great people with kind words</h2>
-		<ul class="snapshot-grid cols-3">
-			<li class="snapshot-card">
-				<figure class="quote">
-					<blockquote>
-						<p>Rob unites teams, drives action, and truly listens. He bridges silos, communicates with clarity, purpose and earns trust at every level. Resilient and adaptable, he delivers while others deliberate. We survived the largest tech firms together—he never breaks, only bends and leads.</p>
-					</blockquote>
-					<figcaption class="sub-copy">
-						<span class="name">Shawn Mcclelland</span>
-						<span class="role">Head of Design Platform @ Intuit</span>
-					</figcaption>
-				</figure>
-			</li>
-			<li class="snapshot-card">
-				<figure class="quote">
-					<blockquote>
-						<p>As a design leader, Rob has an impressive ability to bring people into the design process through transparency and inspiration. He operates with a philosophy that the more people understand the design process and principles, the better the team's output and the results they achieve.</p>
-					</blockquote>
-					<figcaption class="sub-copy">
-						<span class="name">Mark Raham</span>
-						<span class="role">Executive Producer @ Kabam</span>
-					</figcaption>
-				</figure>
-			</li>
-			<li class="snapshot-card">
-				<figure class="quote">
-					<blockquote>
-						<p>Rob continuously impresses with his drive to pull multiple disciplines together, understand their needs, and reflect those in his solutions. He is a strong communicator—across, up, and down—and leans on his strong empathy for both end-users and stakeholders that guides his process.</p>
-					</blockquote>
-					<figcaption class="sub-copy">
-						<span class="name">Jose Zamudio-Meyer</span>
-						<span class="role">Creative Director @ Discord</span>
-					</figcaption>
-				</figure>
-			</li>
-		</ul>
-	</section>
+	<PasswordGate spaced>
+		<section class="intro container" id="about">
+			<p class="tagline"><span class="tagline-text"><span class="tagline-word" style="--w:0">Build</span> <span class="tagline-word" style="--w:1">for</span> <span class="tagline-word tagline-accent" style="--w:2">impact</span></span></p>
+			<h1><span class="line">I am an Experience Design Architect, AI builder, and team leader. </span><span class="line">I transform complex systems into intuitive, human-centered experiences. </span><span class="line">My focus is to scale and mentor high-velocity teams that ship the right work.</span></h1>
+		</section>
+		<section class="snapshot container" aria-labelledby="passions-title">
+			<h2 id="passions-title">What I'm Most Passionate About</h2>
+			<ul class="snapshot-grid cols-3 linked-cards">
+				<li class="snapshot-card">
+					<LinkCard
+						href={`${base}/approach/`}
+						title="Solving complexity through design craft"
+						cta="My approach to design"
+						image
+					/>
+				</li>
+				<li class="snapshot-card">
+					<LinkCard
+						href={`${base}/work/`}
+						title="Building excellent products"
+						cta="See my latest work"
+						image
+					/>
+				</li>
+				<li class="snapshot-card">
+					<LinkCard
+						href={`${base}/teaching/`}
+						title="Helping teams and individuals level-up"
+						cta="Shaping design culture"
+						image
+					/>
+				</li>
+			</ul>
+		</section>
+		<section class="snapshot container" aria-labelledby="expertise-title">
+			<h2 id="expertise-title">Design Expertise</h2>
+			<ul class="snapshot-grid cols-3 expertise">
+				<li class="snapshot-card">
+					<FlipCard
+						title="Enterprise Systems & Platform Architecture"
+						description="Moving beyond single-screen usability to design cohesive, multi-product ecosystems. Contemporary design leaders must untangle deep technical complexity, establish scalable governance, and architect foundational patterns that allow entire organizations to build consistently."
+					>
+						<svg slot="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5 9-5Z" /><path d="m3 13 9 5 9-5" /></svg>
+					</FlipCard>
+				</li>
+				<li class="snapshot-card">
+					<FlipCard
+						title="AI-Native Workflows & Code Prototyping"
+						description="Closing the gap between design intent and production reality. Modern leaders do not just oversee static design files; they leverage AI tools to prototype directly in code, validate technical constraints early, and fundamentally accelerate how their teams align and ship."
+					>
+						<svg slot="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m8 7-5 5 5 5" /><path d="m16 7 5 5-5 5" /><path d="m14 4-4 16" /></svg>
+					</FlipCard>
+				</li>
+				<li class="snapshot-card">
+					<FlipCard
+						title="Cross-Functional Orchestration & Team Scaling"
+						description="Designing the operational environment as intentionally as the product itself. This requires aligning Product, Engineering, and Architecture triads to eliminate corporate silos, while simultaneously mentoring emerging talent and cultivating a high-velocity, resilient design culture."
+					>
+						<svg slot="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="2" /><circle cx="5" cy="19" r="2" /><circle cx="19" cy="19" r="2" /><path d="M12 7v4m0 0-6 6m6-6 6 6" /></svg>
+					</FlipCard>
+				</li>
+				<li class="snapshot-card">
+					<FlipCard
+						title="Commercial Strategy & Value Realization"
+						description="Speaking the language of the executive suite. Design leadership today requires tying every architectural decision directly to market differentiation, product strategy, and measurable business ROI, rather than treating user empathy in isolation."
+					>
+						<svg slot="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m3 17 6-6 4 4 8-8" /><path d="M15 7h6v6" /></svg>
+					</FlipCard>
+				</li>
+				<li class="snapshot-card">
+					<FlipCard
+						title="Foundational Craft & Design Rigor"
+						description="Setting an uncompromising bar for usability, accessibility, and visual clarity. Even as AI accelerates how quickly teams ship, contemporary leaders anchor their organizations in core human-centered principles, ensuring every interaction remains intuitive, intentional, and built to last."
+					>
+						<svg slot="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" /></svg>
+					</FlipCard>
+				</li>
+				<li class="snapshot-card">
+					<FlipCard
+						title="Rapid Research & Continuous Validation"
+						description="Replacing slow, siloed research cycles with high-velocity discovery. By embedding lightweight testing and continuous user feedback directly into the build process, leaders pressure-test assumptions early, de-risk product bets, and keep teams tightly aligned with validated human needs."
+					>
+						<svg slot="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7" /><path d="m21 21-4.3-4.3" /></svg>
+					</FlipCard>
+				</li>
+			</ul>
+		</section>
+		<section class="snapshot container" aria-labelledby="snapshot-title">
+			<h2 id="snapshot-title">Leadership &amp; Impact Snapshot</h2>
+			<ul class="snapshot-grid linked-cards">
+				<li class="snapshot-card">
+					<LinkCard
+						href={`${base}/work/`}
+						title="$93M"
+						label="Revenue lift from rapidly scaling Best Buy's pickup experience during COVID-19."
+						cta="See case study"
+						big
+					/>
+				</li>
+				<li class="snapshot-card">
+					<LinkCard
+						href={`${base}/work/`}
+						title="+100K"
+						label="New creators onboarded through a cloud-connected overhaul of the Unity Hub platform."
+						cta="See case study"
+						big
+					/>
+				</li>
+				<li class="snapshot-card">
+					<LinkCard
+						href={`${base}/work/`}
+						title="+52%"
+						label="Customer conversion lift from connecting online shoppers directly with in-store product experts."
+						cta="See case study"
+						big
+					/>
+				</li>
+				<li class="snapshot-card">
+					<LinkCard
+						href={`${base}/work/`}
+						title="+270%"
+						label="Surge in review platform engagement after rebuilding BestBuy.ca's customer-voice ecosystem."
+						cta="See case study"
+						big
+					/>
+				</li>
+			</ul>
+		</section>
+		<section class="snapshot container" aria-labelledby="kind-words-title">
+			<h2 id="kind-words-title">Some great people with kind words</h2>
+			<ul class="snapshot-grid cols-3">
+				<li class="snapshot-card">
+					<figure class="quote">
+						<blockquote>
+							<p>Rob unites teams, drives action, and truly listens. He bridges silos, communicates with clarity, purpose and earns trust at every level. Resilient and adaptable, he delivers while others deliberate. We survived the largest tech firms together—he never breaks, only bends and leads.</p>
+						</blockquote>
+						<figcaption class="sub-copy">
+							<span class="name">Shawn Mcclelland</span>
+							<span class="role">Head of Design Platform @ Intuit</span>
+						</figcaption>
+					</figure>
+				</li>
+				<li class="snapshot-card">
+					<figure class="quote">
+						<blockquote>
+							<p>As a design leader, Rob has an impressive ability to bring people into the design process through transparency and inspiration. He operates with a philosophy that the more people understand the design process and principles, the better the team's output and the results they achieve.</p>
+						</blockquote>
+						<figcaption class="sub-copy">
+							<span class="name">Mark Raham</span>
+							<span class="role">Executive Producer @ Kabam</span>
+						</figcaption>
+					</figure>
+				</li>
+				<li class="snapshot-card">
+					<figure class="quote">
+						<blockquote>
+							<p>Rob continuously impresses with his drive to pull multiple disciplines together, understand their needs, and reflect those in his solutions. He is a strong communicator—across, up, and down—and leans on his strong empathy for both end-users and stakeholders that guides his process.</p>
+						</blockquote>
+						<figcaption class="sub-copy">
+							<span class="name">Jose Zamudio-Meyer</span>
+							<span class="role">Creative Director @ Discord</span>
+						</figcaption>
+					</figure>
+				</li>
+			</ul>
+		</section>
+	</PasswordGate>
 </BaseLayout>
 
-<script>
-	// Scale the tagline's font size so its text exactly fills the content width.
-	const tagline = document.querySelector<HTMLElement>('.tagline');
-	const text = tagline?.querySelector<HTMLElement>('.tagline-text');
-	function fitTagline() {
-		if (!tagline || !text) return;
-		tagline.style.fontSize = '100px';
-		const available = tagline.clientWidth;
-		const natural = text.getBoundingClientRect().width;
-		if (available && natural) tagline.style.fontSize = `${(100 * available) / natural}px`;
-	}
-	fitTagline();
-	document.fonts?.ready.then(fitTagline);
-	window.addEventListener('resize', fitTagline);
-</script>
+
 
 <style>
 	/* Full container width so the headline and email share the header and footer's left edge;
@@ -518,20 +408,156 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 </style>
 
 <script>
-	// Sweep at a constant speed: a sentence's duration is its total rendered width (all wrapped lines) divided by the speed
-	const SWEEP_SPEED = 2000; // px per second
-	const lines = document.querySelectorAll<HTMLElement>('.line');
+	import '../scripts/flip-cards';
 
-	function setSweepDurations() {
-		lines.forEach((line) => {
-			const width = [...line.getClientRects()].reduce((sum, rect) => sum + rect.width, 0);
-			line.style.setProperty('--sweep', `${(width / SWEEP_SPEED).toFixed(3)}s`);
-		});
+	// The page content is inside PasswordGate. On the built site it is encrypted and only exists once the visitor has entered the
+	// password (PasswordGate fires "gate:unlocked" right after inserting it); in dev it is there from the start. So everything
+	// below that needs the page's elements waits for them.
+	function whenContentReady(init: () => void) {
+		if (document.querySelector('.intro')) init();
+		else document.addEventListener('gate:unlocked', init, { once: true });
 	}
 
-	setSweepDurations();
-	document.fonts.ready.then(setSweepDurations);
+	// Scale the tagline's font size so its text exactly fills the content width.
+	function fitTagline() {
+		const tagline = document.querySelector<HTMLElement>('.tagline');
+		const text = tagline?.querySelector<HTMLElement>('.tagline-text');
+		if (!tagline || !text) return;
+		const fit = () => {
+			tagline.style.fontSize = '100px';
+			const available = tagline.clientWidth;
+			const natural = text.getBoundingClientRect().width;
+			if (available && natural) tagline.style.fontSize = `${(100 * available) / natural}px`;
+		};
+		fit();
+		document.fonts?.ready.then(fit);
+		window.addEventListener('resize', fit);
+	}
 
-	const headline = document.querySelector('h1');
-	if (headline) new ResizeObserver(setSweepDurations).observe(headline);
+	// Sweep at a constant speed: a sentence's duration is its total rendered width (all wrapped lines) divided by the speed
+	function sweepDurations() {
+		const SWEEP_SPEED = 2000; // px per second
+		const lines = document.querySelectorAll<HTMLElement>('.line');
+		const set = () => {
+			lines.forEach((line) => {
+				const width = [...line.getClientRects()].reduce((sum, rect) => sum + rect.width, 0);
+				line.style.setProperty('--sweep', `${(width / SWEEP_SPEED).toFixed(3)}s`);
+			});
+		};
+		set();
+		document.fonts.ready.then(set);
+		const headline = document.querySelector('h1');
+		if (headline) new ResizeObserver(set).observe(headline);
+	}
+
+	// Headline reveal: each wrapped line drops in and fades in one after another, then the sections below follow.
+	// Words are wrapped temporarily so each one's line can be measured (same idea as the subpages in BaseLayout), then the original markup is restored.
+	function revealHeadline() {
+		const h1 = document.querySelector<HTMLElement>('.intro h1');
+		if (!h1 || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+		const START = 900 + 300; // the tagline (two 150ms word staggers + a 600ms fade), plus a 300ms pause before the headline starts
+		const STAGGER = 80;
+		const DURATION = 600; // long enough that the fade reads as a fade
+		const GAP = 300; // pause after the headline, and again after the next heading
+		const root = document.documentElement;
+		h1.style.opacity = '0';
+		// Hides the first section below until the headline has finished (see .intro-anim in the styles)
+		root.classList.add('intro-anim', 'reveal-anim');
+		const run = () => {
+			const lines = [...h1.querySelectorAll<HTMLElement>('.line')];
+			const originals = lines.map((line) => [...line.childNodes].map((n) => n.cloneNode(true)));
+			const words: HTMLElement[] = [];
+			for (const line of lines) {
+				const text = line.firstChild as Text;
+				const fragment = document.createDocumentFragment();
+				for (const part of text.data.split(/(\s+)/)) {
+					if (!part) continue;
+					if (!part.trim()) {
+						fragment.append(part);
+						continue;
+					}
+					const word = document.createElement('span');
+					word.textContent = part;
+					// The sentence's text is painted by its own background gradient (transparent fill), which a child's
+					// opacity can't affect. So for the reveal each word paints itself in the resting color instead.
+					word.style.webkitTextFillColor = 'var(--rest)';
+					fragment.append(word);
+					words.push(word);
+				}
+				line.style.backgroundImage = 'none';
+				line.replaceChildren(fragment);
+			}
+			// Number the visual lines by each word's position, top to bottom
+			let row = -1;
+			let rowTop = -Infinity;
+			const timings = words.map((word) => {
+				const top = word.getBoundingClientRect().top;
+				if (top - rowTop > 4) {
+					row++;
+					rowTop = top;
+				}
+				return row;
+			});
+			h1.style.opacity = '';
+			words.forEach((word, i) => {
+				word.animate([{ opacity: 0 }, { opacity: 1 }], {
+					duration: DURATION,
+					delay: START + timings[i] * STAGGER,
+					easing: 'ease-out',
+					fill: 'backwards',
+				});
+			});
+			// Then the first section: its heading after a pause, and its cards after another
+			const headlineEnd = START + row * STAGGER + DURATION;
+			const next = document.querySelector<HTMLElement>('.intro + .snapshot');
+			const drop = (el: Element, delay: number) => {
+				el.animate(
+					[{ opacity: 0, transform: 'translateY(-1.25rem)' }, { opacity: 1, transform: 'none' }],
+					{ duration: DURATION, delay, easing: 'ease-out', fill: 'backwards' },
+				);
+			};
+			const headingDelay = headlineEnd + GAP;
+			// Every section uses this same sequence: the heading, a pause, then the cards one after another
+			const revealSection = (section: Element, delay: number) => {
+				const heading = section.querySelector('h2');
+				const cards = section.querySelectorAll('.snapshot-card');
+				if (heading) drop(heading, delay);
+				cards.forEach((card, i) => drop(card, delay + GAP + i * STAGGER));
+				section.classList.add('revealed');
+			};
+			let firstEnd = 0;
+			if (next) {
+				revealSection(next, headingDelay);
+				firstEnd = performance.now() + headingDelay + GAP + (next.querySelectorAll('.snapshot-card').length - 1) * STAGGER + DURATION;
+			}
+			// The sections below reveal the same way as they scroll into view (waiting for the first section if they are already visible)
+			const later = document.querySelectorAll('.intro + .snapshot ~ .snapshot');
+			const observer = new IntersectionObserver(
+				(entries) => {
+					for (const entry of entries) {
+						if (!entry.isIntersecting) continue;
+						observer.unobserve(entry.target);
+						const wait = firstEnd - performance.now();
+						revealSection(entry.target, wait > 0 ? wait + GAP : 0);
+					}
+				},
+				{ rootMargin: '0px 0px -10% 0px' },
+			);
+			later.forEach((section) => observer.observe(section));
+			root.classList.remove('intro-anim');
+			setTimeout(() => {
+				lines.forEach((line, i) => {
+					line.replaceChildren(...originals[i]);
+					line.style.backgroundImage = '';
+				});
+			}, START + row * STAGGER + DURATION + 100);
+		};
+		document.fonts.ready.then(run);
+	}
+
+	whenContentReady(() => {
+		fitTagline();
+		sweepDurations();
+		revealHeadline();
+	});
 </script>
