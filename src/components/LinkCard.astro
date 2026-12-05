@@ -104,15 +104,22 @@ const Tag = href ? 'a' : 'div';
 		text-wrap: balance;
 	}
 
+	/* Text under the title: the same style and color as body copy (the Approach page's .copy, driven by the Copy swatch) */
 	.label {
 		margin: 0;
-		font-size: var(--text-sm);
-		line-height: var(--leading-snug);
-		color: var(--color-muted);
+		font-size: 1.125rem;
+		font-weight: 300;
+		line-height: var(--leading-normal);
+		color: var(--color-text);
 	}
 
+	/* The second line (e.g. the company): the secondary text style, same as .sub-copy in global.css (driven by the Accent swatch) */
 	.meta {
 		margin-top: var(--space-2);
+		font-size: var(--text-sm);
+		font-weight: 300;
+		line-height: var(--leading-snug);
+		color: var(--color-sub);
 	}
 
 	.cta {
@@ -146,7 +153,7 @@ const Tag = href ? 'a' : 'div';
 	/* Link text: the same effect as the header links (.hover-sweep in global.css), triggered by hovering the card.
 	   The text sweeps to amber while an amber underline grows in from the left. */
 	.link-sweep {
-		--rest: var(--color-muted);
+		--rest: var(--color-sub);
 		position: relative;
 		display: inline-block;
 		background-image: linear-gradient(to right, var(--color-primary) 50%, var(--rest) 50%);

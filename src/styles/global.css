@@ -73,33 +73,40 @@
 	--gutter: clamp(var(--space-4), 5vw, var(--space-12));
 	--radius: 0.5rem;
 
-	/* Color — light mode: white background, black and dark gray text.
+	/* Color — light mode: off-white (#fcfcfc) background, black and dark gray text.
 	   The theme is set by data-theme on <html> (see the theme script in BaseLayout and the toggle in Header). */
 	color-scheme: light;
-	--color-bg: #ffffff;
+	/* The swatch pickers (ColorSwatches.astro) set --bg-override, --copy-override and --accent-override for the current theme only;
+	   light and dark each have their own set, and these fallbacks are the saved defaults. */
+	--color-bg: var(--bg-override, #f9f9f9);
 	--color-surface: #f1f1f1;
-	--color-text: #171717;
+	--color-text: var(--copy-override, #15151f);
 	--color-muted: #4a4a4a;
+	/* Secondary text: card link lines, "Flip for more", quote credits, Experience dates (the Accent swatch) */
+	--color-sub: var(--accent-override, var(--color-muted));
 	--color-border: #e2e2e2;
-	--color-accent: #171717;
+	--color-accent: var(--copy-override, #15151f);
 	/* Page title: same color as the row headings (h2) below it */
 	--color-title: var(--color-text);
-	/* Primary color: the amber used for links, hover states and active text */
-	--color-primary: #f9b21c;
+	/* Primary color: links, hover states and active text */
+	--color-primary: #3660ab;
 	/* Secondary color: light purple, used for card glows */
-	--color-secondary: #b9a4f2;
+	--color-secondary: #377fff;
 
 	--transition: 150ms ease;
 }
 
 :root[data-theme='dark'] {
 	color-scheme: dark;
-	--color-bg: #121212;
+	--color-bg: var(--bg-override, #121212);
 	--color-surface: #1a1a1a;
-	--color-text: #ededed;
+	--color-text: var(--copy-override, #ededed);
 	--color-muted: #9a9a9a;
+	--color-sub: var(--accent-override, var(--color-muted));
 	--color-border: #2a2a2a;
-	--color-accent: #ededed;
+	--color-accent: var(--copy-override, #ededed);
+	--color-primary: #ab3683;
+	--color-secondary: #f118ff;
 	/* Page title: same color as the row headings (h2) below it */
 	--color-title: var(--color-text);
 }
@@ -146,11 +153,17 @@ main {
 }
 
 /* Dark mode only: neutral dark gray at the top fading to near black, on a slight tilt, fixed to the viewport.
-   Light mode is a plain white background.
+   Light mode is a plain off-white background.
    Declared after the base body rule so it overrides its background. */
 :root[data-theme='dark'] body {
 	background: linear-gradient(172deg, #1c1c1c 0%, #0a0a0a 100%) no-repeat;
 	background-attachment: fixed;
+}
+
+/* A background color applied or saved with the Background swatch replaces the gradient with a flat color.
+   (The picker sets --bg-override inline on <html>, which is what this matches.) */
+:root[data-theme='dark'][style*='--bg-override'] body {
+	background: var(--color-bg);
 }
 
 /* Sub copy: small, light, muted supporting text. Used for the card link lines ("My approach to design", "See case study"),
@@ -159,7 +172,7 @@ main {
 	font-size: var(--text-sm);
 	font-weight: 300;
 	line-height: var(--leading-snug);
-	color: var(--color-muted);
+	color: var(--color-sub);
 }
 
 /* Page heading: the top heading of a page. Used by every subpage title and by "Robert Westwood" on the home page.

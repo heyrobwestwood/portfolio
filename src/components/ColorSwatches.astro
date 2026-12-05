@@ -1,0 +1,552 @@
+---
+// Edit-mode row of 24x24 color swatches under the header, left-aligned with the page content (shown only when Edit is on in the header).
+// Clicking one opens a color picker (hue slider, saturation/brightness area, hex field) with Apply and Reset.
+// An applied color is saved in localStorage and set as a CSS custom property on <html>; the inline script in BaseLayout.astro
+// re-applies the saved colors before the first paint. The storage keys and properties must match the list in that script.
+// Light and dark mode each have their own set of colors: a picked color applies to the theme that is showing, and toggling the theme swaps sets.
+//   Primary   --color-primary    links, hover states, active text
+//   Secondary --color-secondary  the glow around the cards
+//   Copy      --copy-override    the main text color (--color-text and --color-accent in global.css)
+//   Accent    --accent-override  secondary text (--color-sub in global.css): card link lines, "Flip for more", quote credits, Experience dates
+//   Background --bg-override     the page background (--color-bg in global.css)
+// `read` is the property the swatch shows when no color has been applied (what the site is using right now).
+const swatches = [
+	{ key: 'primary', label: 'Primary', prop: '--color-primary', read: '--color-primary' },
+	{ key: 'secondary', label: 'Secondary', prop: '--color-secondary', read: '--color-secondary' },
+	{ key: 'copy', label: 'Copy', prop: '--copy-override', read: '--color-text' },
+	{ key: 'accent', label: 'Accent', prop: '--accent-override', read: '--color-sub' },
+	{ key: 'background', label: 'Background', prop: '--bg-override', read: '--color-bg' },
+];
+---
+
+<div class="swatch-wrap container">
+	<div class="swatch-list">
+		{swatches.map(({ key, label, prop, read }) => (
+			<div class="swatch-item" data-key={key} data-prop={prop} data-read={read}>
+				<button type="button" class="swatch" aria-label={`Change ${label.toLowerCase()} color`} aria-expanded="false" style={`background: var(${read})`}></button>
+				<span class="swatch-label">{label}</span>
+
+				<div class="picker" role="dialog" aria-label={`${label} color picker`} hidden>
+					<div class="area" role="slider" tabindex="0" aria-label="Saturation and brightness">
+						<div class="area-thumb"></div>
+					</div>
+					<div class="hue" role="slider" tabindex="0" aria-label="Hue" aria-valuemin="0" aria-valuemax="360">
+						<div class="hue-thumb"></div>
+					</div>
+					<div class="hex-row">
+						<span class="preview" aria-hidden="true"></span>
+						<input type="text" class="hex" aria-label="Hex value" maxlength="7" spellcheck="false" autocomplete="off" />
+					</div>
+					<div class="actions">
+						<button type="button" class="apply">Apply</button>
+						<button type="button" class="reset">Reset</button>
+					</div>
+				</div>
+			</div>
+		))}
+		<button type="button" class="reset-all" aria-label="Reset all colors" title="Reset all colors">
+			<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+				<path d="M3 12a9 9 0 1 0 3-6.7" />
+				<path d="M3 4v5h5" />
+			</svg>
+		</button>
+		{import.meta.env.DEV && (
+			/* Local dev only: writes the applied colors into global.css. Shown by the script once there is something to save. */
+			<button type="button" class="save-colors" aria-label="Save colors to the site" title="Save colors to the site" hidden>
+				<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+					<path d="M5 3h11l3 3v13a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z" />
+					<path d="M7 3v5h8V3" />
+					<rect x="7" y="13" width="10" height="8" rx="1" />
+				</svg>
+			</button>
+		)}
+	</div>
+</div>
+
+<script>
+	const root = document.documentElement;
+
+	// Light and dark mode each have their own set of colors, stored as "<key>-<theme>" (the inline script in BaseLayout.astro reads them too)
+	const THEMES = ['light', 'dark'];
+	const theme = () => (root.dataset.theme === 'dark' ? 'dark' : 'light');
+	const storageKey = (key: string, t = theme()) => `${key}-${t}`;
+	const stored = (key: string, t = theme()) => {
+		try {
+			return localStorage.getItem(storageKey(key, t));
+		} catch {
+			return null;
+		}
+	};
+
+	const clamp = (n: number) => Math.min(1, Math.max(0, n));
+
+	function hsvToHex(h: number, s: number, v: number) {
+		const f = (n: number) => {
+			const k = (n + h / 60) % 6;
+			return v - v * s * Math.max(0, Math.min(k, 4 - k, 1));
+		};
+		return '#' + [f(5), f(3), f(1)].map((c) => Math.round(c * 255).toString(16).padStart(2, '0')).join('');
+	}
+
+	function hexToHsv(hex: string): [number, number, number] {
+		const r = parseInt(hex.slice(1, 3), 16) / 255;
+		const g = parseInt(hex.slice(3, 5), 16) / 255;
+		const b = parseInt(hex.slice(5, 7), 16) / 255;
+		const max = Math.max(r, g, b);
+		const d = max - Math.min(r, g, b);
+		let hue = 0;
+		if (d) {
+			if (max === r) hue = ((g - b) / d + 6) % 6;
+			else if (max === g) hue = (b - r) / d + 2;
+			else hue = (r - g) / d + 4;
+			hue *= 60;
+		}
+		return [hue, max ? d / max : 0, max];
+	}
+
+	const isHex = (value: string) => /^#[0-9a-f]{6}$/i.test(value);
+
+	// Drag helper: calls onMove with the pointer position as 0-1 fractions of the element
+	function drag(el: HTMLElement, onMove: (x: number, y: number) => void) {
+		const move = (e: PointerEvent) => {
+			const rect = el.getBoundingClientRect();
+			onMove(clamp((e.clientX - rect.left) / rect.width), clamp((e.clientY - rect.top) / rect.height));
+		};
+		el.addEventListener('pointerdown', (e) => {
+			el.setPointerCapture(e.pointerId);
+			move(e);
+			el.addEventListener('pointermove', move);
+			const stop = () => {
+				el.removeEventListener('pointermove', move);
+				el.removeEventListener('pointerup', stop);
+				el.removeEventListener('pointercancel', stop);
+			};
+			el.addEventListener('pointerup', stop);
+			el.addEventListener('pointercancel', stop);
+		});
+	}
+
+	// The color the site is showing for a property right now, as #rrggbb
+	function currentColor(prop: string) {
+		const probe = document.createElement('span');
+		probe.style.color = `var(${prop})`;
+		document.body.append(probe);
+		const [r, g, b] = getComputedStyle(probe).color.match(/[\d.]+/g)!.map(Number);
+		probe.remove();
+		return '#' + [r, g, b].map((c) => Math.round(c).toString(16).padStart(2, '0')).join('');
+	}
+
+	function setup(item: HTMLElement) {
+		const { key, prop, read } = item.dataset as { key: string; prop: string; read: string };
+		const swatch = item.querySelector<HTMLButtonElement>('.swatch')!;
+		const picker = item.querySelector<HTMLElement>('.picker')!;
+		const area = item.querySelector<HTMLElement>('.area')!;
+		const areaThumb = item.querySelector<HTMLElement>('.area-thumb')!;
+		const hueBar = item.querySelector<HTMLElement>('.hue')!;
+		const hueThumb = item.querySelector<HTMLElement>('.hue-thumb')!;
+		const hexInput = item.querySelector<HTMLInputElement>('.hex')!;
+		const preview = item.querySelector<HTMLElement>('.preview')!;
+
+		// Picker state: hue 0-360, saturation and value 0-1
+		let h = 0;
+		let s = 1;
+		let v = 1;
+
+		// Redraws the thumbs, area background and preview from h/s/v (the hex field is only rewritten when asked to)
+		function render(updateHex = true) {
+			const hex = hsvToHex(h, s, v);
+			area.style.setProperty('--hue', String(h));
+			areaThumb.style.left = `${s * 100}%`;
+			areaThumb.style.top = `${(1 - v) * 100}%`;
+			hueThumb.style.left = `${(h / 360) * 100}%`;
+			hueBar.setAttribute('aria-valuenow', String(Math.round(h)));
+			preview.style.background = hex;
+			if (updateHex) hexInput.value = hex;
+		}
+
+		function setFromHex(hex: string) {
+			const [nh, ns, nv] = hexToHsv(hex);
+			// Keep the current hue when the color is gray, so the hue slider doesn't jump to red
+			if (ns > 0 && nv > 0) h = nh;
+			s = ns;
+			v = nv;
+		}
+
+		drag(area, (x, y) => {
+			s = x;
+			v = 1 - y;
+			render();
+		});
+		drag(hueBar, (x) => {
+			h = x * 360;
+			render();
+		});
+
+		// Arrow keys nudge the sliders
+		area.addEventListener('keydown', (e) => {
+			const step = e.shiftKey ? 0.1 : 0.02;
+			if (e.key === 'ArrowLeft') s = clamp(s - step);
+			else if (e.key === 'ArrowRight') s = clamp(s + step);
+			else if (e.key === 'ArrowUp') v = clamp(v + step);
+			else if (e.key === 'ArrowDown') v = clamp(v - step);
+			else return;
+			e.preventDefault();
+			render();
+		});
+		hueBar.addEventListener('keydown', (e) => {
+			const step = e.shiftKey ? 20 : 4;
+			if (e.key === 'ArrowLeft') h = Math.max(0, h - step);
+			else if (e.key === 'ArrowRight') h = Math.min(360, h + step);
+			else return;
+			e.preventDefault();
+			render();
+		});
+
+		hexInput.addEventListener('input', () => {
+			let value = hexInput.value.trim();
+			if (value && !value.startsWith('#')) value = '#' + value;
+			hexInput.setAttribute('aria-invalid', String(!isHex(value)));
+			if (!isHex(value)) return;
+			setFromHex(value);
+			render(false);
+		});
+
+		function open() {
+			setFromHex(currentColor(read));
+			render();
+			hexInput.removeAttribute('aria-invalid');
+			picker.hidden = false;
+			swatch.setAttribute('aria-expanded', 'true');
+		}
+
+		function close() {
+			picker.hidden = true;
+			swatch.setAttribute('aria-expanded', 'false');
+		}
+
+		swatch.addEventListener('click', () => (picker.hidden ? open() : close()));
+
+		// Clicking anywhere outside this swatch (including another swatch) closes its picker
+		document.addEventListener('pointerdown', (e) => {
+			if (!picker.hidden && !item.contains(e.target as Node)) close();
+		});
+		document.addEventListener('keydown', (e) => {
+			if (e.key === 'Escape' && !picker.hidden) {
+				close();
+				swatch.focus();
+			}
+		});
+
+		item.querySelector('.apply')!.addEventListener('click', () => {
+			const hex = hsvToHex(h, s, v);
+			root.style.setProperty(prop, hex);
+			try {
+				localStorage.setItem(storageKey(key), hex);
+			} catch {}
+			close();
+			refreshSave();
+		});
+
+		item.querySelector('.reset')!.addEventListener('click', () => {
+			root.style.removeProperty(prop);
+			try {
+				localStorage.removeItem(storageKey(key));
+			} catch {}
+			// Show the stylesheet's color in the picker and leave it open so the result is visible
+			setFromHex(currentColor(read));
+			render();
+			hexInput.removeAttribute('aria-invalid');
+			refreshSave();
+		});
+	}
+
+	const items = document.querySelectorAll<HTMLElement>('.swatch-item');
+	const saveButton = document.querySelector<HTMLButtonElement>('.save-colors');
+
+	// The colors applied with the pickers, per theme: { light: { primary: '#...' }, dark: { ... } }
+	function appliedColors() {
+		const applied: Record<string, Record<string, string>> = { light: {}, dark: {} };
+		items.forEach((item) => {
+			const key = item.dataset.key!;
+			for (const t of THEMES) {
+				const value = stored(key, t);
+				if (value) applied[t][key] = value;
+			}
+		});
+		return applied;
+	}
+
+	// Dev only: the Save button (which only exists in dev) shows while there are applied colors to save, in either theme
+	function refreshSave() {
+		const applied = appliedColors();
+		if (saveButton) saveButton.hidden = THEMES.every((t) => Object.keys(applied[t]).length === 0);
+	}
+
+	// Puts the current theme's applied colors on <html> (and takes the other theme's off), and closes any open picker
+	function applyTheme() {
+		items.forEach((item) => {
+			const { key, prop } = item.dataset as { key: string; prop: string };
+			const value = stored(key);
+			if (value) root.style.setProperty(prop, value);
+			else root.style.removeProperty(prop);
+			item.querySelector<HTMLElement>('.picker')!.hidden = true;
+			item.querySelector('.swatch')!.setAttribute('aria-expanded', 'false');
+		});
+		refreshSave();
+	}
+
+	items.forEach(setup);
+	refreshSave();
+
+	// Toggling light/dark in the header swaps in that theme's colors
+	new MutationObserver(applyTheme).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+
+	// Clears applied colors from storage (for the current theme, or both) and from <html>, and closes any open picker
+	function clearColors(allThemes: boolean) {
+		items.forEach((item) => {
+			const key = item.dataset.key!;
+			try {
+				for (const t of allThemes ? THEMES : [theme()]) localStorage.removeItem(storageKey(key, t));
+			} catch {}
+		});
+		applyTheme();
+	}
+
+	// Save icon: writes the applied colors, for both themes, into global.css as the site's new defaults (through the dev server,
+	// see astro.config.mjs), then drops the temporary overrides so the page shows the saved values
+	saveButton?.addEventListener('click', async () => {
+		saveButton.disabled = true;
+		try {
+			const response = await fetch('/__save-colors', {
+				method: 'POST',
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify(appliedColors()),
+			});
+			const result = await response.json();
+			if (!response.ok) throw new Error(result.error ?? 'Save failed');
+			clearColors(true);
+			saveButton.title = 'Saved to global.css';
+		} catch (error) {
+			saveButton.title = `Save failed: ${error instanceof Error ? error.message : error}`;
+			saveButton.classList.add('failed');
+			setTimeout(() => saveButton.classList.remove('failed'), 3000);
+		} finally {
+			saveButton.disabled = false;
+			refreshSave();
+		}
+	});
+
+	// Reset icon: clears every color applied in the current theme (the other theme's are kept)
+	document.querySelector('.reset-all')!.addEventListener('click', () => clearColors(false));
+</script>
+
+<style>
+	/* A full-width .container so the swatches line up with the page content's left edge; hidden unless Edit is on (header toggle) */
+	.swatch-wrap {
+		display: none;
+		position: absolute;
+		top: calc(var(--space-2) + 10px);
+		left: 0;
+		right: 0;
+		z-index: 5;
+		pointer-events: none;
+	}
+
+	:global(:root[data-edit='on']) .swatch-wrap {
+		display: block;
+	}
+
+	.swatch-list {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--space-2) var(--space-6);
+	}
+
+	.swatch-item {
+		position: relative;
+		display: flex;
+		align-items: center;
+		gap: var(--space-2);
+		pointer-events: auto;
+	}
+
+	.reset-all,
+	.save-colors {
+		display: inline-flex;
+		padding: var(--space-1);
+		color: var(--color-muted);
+		background: none;
+		border: 0;
+		border-radius: var(--radius);
+		cursor: pointer;
+		pointer-events: auto;
+		transition: color var(--transition);
+	}
+
+	/* display: inline-flex above would override the hidden attribute */
+	.save-colors[hidden] {
+		display: none;
+	}
+
+	.reset-all:hover,
+	.reset-all:focus-visible,
+	.save-colors:hover,
+	.save-colors:focus-visible {
+		color: var(--color-primary);
+	}
+
+	.save-colors.failed {
+		color: #d33;
+	}
+
+	.reset-all svg,
+	.save-colors svg {
+		width: 1rem;
+		height: 1rem;
+	}
+
+	.swatch-label {
+		font-size: var(--text-sm);
+		font-weight: 300;
+		color: var(--color-muted);
+	}
+
+	.swatch {
+		display: block;
+		width: 24px;
+		height: 24px;
+		padding: 0;
+		border: 1px solid var(--color-border);
+		border-radius: 0;
+		cursor: pointer;
+	}
+
+	.swatch:focus-visible {
+		outline: 2px solid var(--color-text);
+		outline-offset: 2px;
+	}
+
+	.picker {
+		position: absolute;
+		top: calc(100% + var(--space-2));
+		left: 0;
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-3);
+		width: 15rem;
+		padding: var(--space-3);
+		background: var(--color-surface);
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius);
+		box-shadow: 0 8px 24px rgb(0 0 0 / 0.25);
+	}
+
+	.picker[hidden] {
+		display: none;
+	}
+
+	/* Saturation (left to right) and brightness (bottom to top) for the current hue */
+	.area {
+		position: relative;
+		height: 9rem;
+		border-radius: calc(var(--radius) / 2);
+		background:
+			linear-gradient(to top, #000, transparent),
+			linear-gradient(to right, #fff, hsl(var(--hue) 100% 50%));
+		cursor: crosshair;
+		touch-action: none;
+	}
+
+	.hue {
+		position: relative;
+		height: 0.75rem;
+		border-radius: 999px;
+		background: linear-gradient(to right, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00);
+		cursor: pointer;
+		touch-action: none;
+	}
+
+	.area-thumb,
+	.hue-thumb {
+		position: absolute;
+		width: 14px;
+		height: 14px;
+		border: 2px solid #fff;
+		border-radius: 50%;
+		box-shadow: 0 0 0 1px rgb(0 0 0 / 0.5);
+		transform: translate(-50%, -50%);
+		pointer-events: none;
+	}
+
+	.hue-thumb {
+		top: 50%;
+	}
+
+	.area:focus-visible,
+	.hue:focus-visible,
+	.hex:focus-visible {
+		outline: 2px solid var(--color-text);
+		outline-offset: 2px;
+	}
+
+	.hex-row {
+		display: flex;
+		align-items: center;
+		gap: var(--space-2);
+	}
+
+	.preview {
+		flex: none;
+		width: 2rem;
+		height: 2rem;
+		border: 1px solid var(--color-border);
+		border-radius: calc(var(--radius) / 2);
+	}
+
+	.hex {
+		flex: 1;
+		min-width: 0;
+		padding: var(--space-2);
+		font-family: var(--font-mono);
+		font-size: var(--text-sm);
+		color: var(--color-text);
+		background: var(--color-bg);
+		border: 1px solid var(--color-border);
+		border-radius: calc(var(--radius) / 2);
+	}
+
+	.hex[aria-invalid='true'] {
+		border-color: #d33;
+	}
+
+	.actions {
+		display: flex;
+		gap: var(--space-2);
+	}
+
+	.actions button {
+		flex: 1;
+		padding: var(--space-2) var(--space-3);
+		font: inherit;
+		font-size: var(--text-sm);
+		cursor: pointer;
+		border-radius: calc(var(--radius) / 2);
+	}
+
+	.apply {
+		color: var(--color-bg);
+		background: var(--color-text);
+		border: 1px solid var(--color-text);
+	}
+
+	.reset {
+		color: var(--color-text);
+		background: none;
+		border: 1px solid var(--color-border);
+	}
+
+	.actions button:hover {
+		opacity: 0.85;
+	}
+</style>

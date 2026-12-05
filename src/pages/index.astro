@@ -196,12 +196,13 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 		letter-spacing: var(--tracking-tight);
 		text-transform: uppercase;
 		white-space: nowrap;
-		color: #1a1a1a;
+		/* Light mode: the Copy color (dark mode overrides this below) */
+		color: var(--color-text);
 	}
 
 	/* Dark mode: light gray, shared with the headline lines below */
 	:global(:root[data-theme='dark']) .tagline {
-		color: #c8c8c8;
+		color: color-mix(in srgb, var(--color-text) 85%, var(--color-bg));
 	}
 
 	.tagline-text {
@@ -273,14 +274,14 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 		transition: background-position var(--sweep, 0.4s) cubic-bezier(0.4, 0, 0.2, 1), opacity 0.4s ease;
 	}
 
-	/* Light mode: rest in the same dark gray as the tagline */
+	/* Light mode: rest in the same color as the tagline (the Copy color) */
 	:global(:root:not([data-theme='dark'])) .line {
-		--rest: #1a1a1a;
+		--rest: var(--color-text);
 	}
 
 	/* Dark mode: rest in the same light gray as the tagline */
 	:global(:root[data-theme='dark']) .line {
-		--rest: #c8c8c8;
+		--rest: color-mix(in srgb, var(--color-text) 85%, var(--color-bg));
 	}
 
 	.line:hover {

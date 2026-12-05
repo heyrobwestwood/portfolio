@@ -103,8 +103,12 @@ import PasswordGate from '../components/PasswordGate.astro';
 		line-height: var(--leading-snug);
 		margin-bottom: var(--space-4);
 	}
+	/* Light mode: the same text color as the rest of the page (the Copy color); dark mode dims them (derived from the text color, so the Copy swatch still drives them) */
 	.grid .copy {
-		color: var(--color-muted);
+		color: var(--color-text);
+	}
+	:global(:root[data-theme='dark']) .grid .copy {
+		color: color-mix(in srgb, var(--color-text) 65%, var(--color-bg));
 	}
 	@media (max-width: 40rem) {
 		.grid {
