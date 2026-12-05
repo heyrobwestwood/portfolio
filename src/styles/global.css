@@ -105,8 +105,8 @@
 	--color-sub: var(--accent-override, var(--color-muted));
 	--color-border: #2a2a2a;
 	--color-accent: var(--copy-override, #ededed);
-	--color-primary: #ab3683;
-	--color-secondary: #f118ff;
+	--color-primary: #bf9b37;
+	--color-secondary: #eadb09;
 	/* Page title: same color as the row headings (h2) below it */
 	--color-title: var(--color-text);
 }
