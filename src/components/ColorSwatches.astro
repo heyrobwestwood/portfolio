@@ -19,7 +19,8 @@ const swatches = [
 ];
 ---
 
-<div class="swatch-wrap container">
+<div class="edit-bar">
+	<div class="container">
 	<div class="swatch-list">
 		{swatches.map(({ key, label, prop, read }) => (
 			<div class="swatch-item" data-key={key} data-prop={prop} data-read={read}>
@@ -60,6 +61,7 @@ const swatches = [
 				</svg>
 			</button>
 		)}
+	</div>
 	</div>
 </div>
 
@@ -341,19 +343,80 @@ const swatches = [
 </script>
 
 <style>
-	/* A full-width .container so the swatches line up with the page content's left edge; hidden unless Edit is on (header toggle) */
-	.swatch-wrap {
+	/* Secondary header: hangs under the main header (inside its sticky stack, see Header.astro) and is hidden unless Edit is on.
+	   Same frosted look as the main header but a little more transparent. The .container inside lines the swatches up with the page content. */
+	.edit-bar {
 		display: none;
 		position: absolute;
-		top: calc(var(--space-2) + 10px);
+		top: 100%;
 		left: 0;
 		right: 0;
-		z-index: 5;
-		pointer-events: none;
+		padding-block: var(--space-3);
+		background: color-mix(in srgb, var(--color-bg) 70%, transparent);
+		-webkit-backdrop-filter: blur(12px);
+		backdrop-filter: blur(12px);
 	}
 
-	:global(:root[data-edit='on']) .swatch-wrap {
+	/* Unfolds downward from the main header's lower edge while its contents drop into place. After the animation the clip is gone,
+	   so the color pickers can open below the bar. */
+	:global(:root[data-edit='on']) .edit-bar {
 		display: block;
+		animation: unfold 300ms ease-out;
+	}
+
+	:global(:root[data-edit='on']) .swatch-list {
+		animation: drop-in 300ms ease-out;
+	}
+
+	/* Switching Edit off: the same motion in reverse, then the bar goes away (Header.astro holds data-edit-closing for the animation's length) */
+	:global(:root[data-edit-closing]) .edit-bar {
+		display: block;
+		animation: fold 300ms ease-in forwards;
+	}
+
+	:global(:root[data-edit-closing]) .swatch-list {
+		animation: lift-out 300ms ease-in forwards;
+	}
+
+	@keyframes fold {
+		from {
+			clip-path: inset(0 0 0 0);
+		}
+		to {
+			clip-path: inset(0 0 100% 0);
+		}
+	}
+
+	@keyframes lift-out {
+		to {
+			opacity: 0;
+			transform: translateY(-1rem);
+		}
+	}
+
+	@keyframes unfold {
+		from {
+			clip-path: inset(0 0 100% 0);
+		}
+		to {
+			clip-path: inset(0 0 0 0);
+		}
+	}
+
+	@keyframes drop-in {
+		from {
+			opacity: 0;
+			transform: translateY(-1rem);
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		:global(:root[data-edit='on']) .edit-bar,
+		:global(:root[data-edit='on']) .swatch-list,
+		:global(:root[data-edit-closing]) .edit-bar,
+		:global(:root[data-edit-closing]) .swatch-list {
+			animation: none;
+		}
 	}
 
 	.swatch-list {

@@ -2,7 +2,6 @@
 import '../styles/global.css';
 import Header from '../components/Header.astro';
 import EmailCopy from '../components/EmailCopy.astro';
-import ColorSwatches from '../components/ColorSwatches.astro';
 
 interface Props {
 	title?: string;
@@ -61,7 +60,6 @@ const isHome = Astro.url.pathname.replace(/\/$/, '') === base;
 		<a class="skip-link" href="#main">Skip to content</a>
 		<Header />
 		<main id="main">
-			<ColorSwatches />
 			<slot />
 		</main>
 		{!isHome && (
@@ -187,11 +185,6 @@ const isHome = Astro.url.pathname.replace(/\/$/, '') === base;
 		color: var(--color-bg);
 		border-radius: var(--radius);
 		transform: translateY(-200%);
-	}
-
-	/* Anchors the primary color swatch (ColorSwatches.astro), which sits just under the header without pushing the page down */
-	main {
-		position: relative;
 	}
 
 	.skip-link:focus {
