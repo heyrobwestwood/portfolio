@@ -291,16 +291,10 @@ const currentPath = Astro.url.pathname.replace(/\/?$/, '/');
 		display: block;
 	}
 
-	/* While the password screen is showing, the menu items and the divider before them are hidden (only the wordmark and theme toggle stay).
-	   They return once it is gone, or never leave when the password was already entered this session (the screen is hidden before the first paint). */
-	:global(body:has(#password-screen:not([hidden]))) .divider,
-	:global(body:has(#password-screen:not([hidden]))) nav {
-		display: none;
-	}
-
-	/* The edit bar with the color swatches stays hidden on the password screen too, even when Edit mode was left on in a previous visit.
-	   (The selector is specific enough to beat the data-edit rules in ColorSwatches.astro.) */
-	:global(body:has(#password-screen:not([hidden]))) :global(.edit-bar) {
+	/* While the password screen is showing, the whole header is hidden: the wordmark, menu, theme toggle and the edit bar with the
+	   color swatches (even when Edit mode was left on). It returns once the screen is gone, or never leaves when the password was
+	   already entered this session (the screen is hidden before the first paint). */
+	:global(body:has(#password-screen:not([hidden]))) .header-stack {
 		display: none;
 	}
 </style>

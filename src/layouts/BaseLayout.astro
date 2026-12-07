@@ -216,6 +216,11 @@ const isHome = Astro.url.pathname.replace(/\/$/, '') === base;
 		opacity: 0.6;
 	}
 
+	/* Hidden while the password screen is showing (the header is hidden too, see Header.astro) */
+	:global(body:has(#password-screen:not([hidden]))) .site-footer {
+		display: none;
+	}
+
 	/* Light mode: the Copy color at full strength, since the dimming above is tuned for the dark background */
 	:global(:root[data-theme='light']) .site-footer {
 		--footer-color: var(--color-text);
