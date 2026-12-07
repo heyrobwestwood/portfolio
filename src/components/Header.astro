@@ -297,4 +297,10 @@ const currentPath = Astro.url.pathname.replace(/\/?$/, '/');
 	:global(body:has(#password-screen:not([hidden]))) nav {
 		display: none;
 	}
+
+	/* The edit bar with the color swatches stays hidden on the password screen too, even when Edit mode was left on in a previous visit.
+	   (The selector is specific enough to beat the data-edit rules in ColorSwatches.astro.) */
+	:global(body:has(#password-screen:not([hidden]))) :global(.edit-bar) {
+		display: none;
+	}
 </style>
