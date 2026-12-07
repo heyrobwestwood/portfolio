@@ -3,13 +3,16 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import FlipCard from '../components/FlipCard.astro';
 import LinkCard from '../components/LinkCard.astro';
 import PasswordGate from '../components/PasswordGate.astro';
+import approachImage from '../../assets/card_title_1.jpg';
+import workImage from '../../assets/card_title_2.jpg';
+import teachingImage from '../../assets/card_title_3.jpg';
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 ---
 
 <BaseLayout>
 	<PasswordGate spaced>
 		<section class="intro container" id="about">
-			<p class="tagline"><span class="tagline-text"><span class="tagline-word" style="--w:0">Build</span> <span class="tagline-word" style="--w:1">for</span> <span class="tagline-word tagline-accent" style="--w:2">impact</span></span></p>
+			<p class="tagline"><span class="tagline-text"><span class="tagline-word" style="--w:0">Build</span> <span class="tagline-word" style="--w:1">for</span> <span class="tagline-word tagline-accent" style="--w:2"><span class="tagline-letter" style="--l:0">i</span><span class="tagline-letter" style="--l:1">m</span><span class="tagline-letter" style="--l:2">p</span><span class="tagline-letter" style="--l:3">a</span><span class="tagline-letter" style="--l:4">c</span><span class="tagline-letter" style="--l:5">t</span></span></span></p>
 			<h1><span class="line">I am an Experience Design Architect, AI builder, and team leader. </span><span class="line">I transform complex systems into intuitive, human-centered experiences. </span><span class="line">My focus is to scale and mentor high-velocity teams that ship the right work.</span></h1>
 		</section>
 		<section class="snapshot container" aria-labelledby="passions-title">
@@ -20,6 +23,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 						href={`${base}/approach/`}
 						title="Solving complexity through design craft"
 						cta="My approach to design"
+							imageSrc={approachImage}
 						image
 					/>
 				</li>
@@ -28,6 +32,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 						href={`${base}/work/`}
 						title="Building excellent products"
 						cta="See my latest work"
+							imageSrc={workImage}
 						image
 					/>
 				</li>
@@ -36,6 +41,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 						href={`${base}/teaching/`}
 						title="Helping teams and individuals level-up"
 						cta="Shaping design culture"
+							imageSrc={teachingImage}
 						image
 					/>
 				</li>
@@ -223,7 +229,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 	.tagline-word {
 		display: inline-block;
 		animation: drop-in 600ms ease-out backwards;
-		animation-delay: calc(var(--w) * 150ms);
+		animation-delay: calc(200ms + var(--w) * 150ms);
 	}
 
 	/* The first section below the headline is held back by the script after the h1, which animates it in and then removes this class */
@@ -237,7 +243,8 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 	}
 
 	@media (prefers-reduced-motion: reduce) {
-		.tagline-word {
+		.tagline-word,
+		.tagline-letter {
 			animation: none;
 		}
 	}
@@ -245,6 +252,24 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 	/* "Impact" uses the same orange as the hover sweep */
 	.tagline-accent {
 		color: var(--color-primary);
+	}
+
+	/* "Impact" doesn't drop in like the other words. Its letters fade in one after another, left to right, after "For" has finished
+	   dropping in (it starts at 350ms and takes 600ms, so it ends at 950ms) with no pause. So the first letter starts at 950ms,
+	   and each letter's place in the word (--l) adds 90ms. Keep the 950ms in sync with START in the script after the h1. */
+	.tagline-word.tagline-accent {
+		animation: none;
+	}
+
+	@keyframes letter-in {
+		from {
+			opacity: 0;
+		}
+	}
+
+	.tagline-letter {
+		animation: letter-in 200ms ease-out backwards;
+		animation-delay: calc(950ms + var(--l) * 90ms);
 	}
 
 	.intro {
@@ -456,7 +481,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 	function revealHeadline() {
 		const h1 = document.querySelector<HTMLElement>('.intro h1');
 		if (!h1 || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-		const START = 900 + 300; // the tagline (two 150ms word staggers + a 600ms fade), plus a 300ms pause before the headline starts
+		const START = 1600 + 300; // the tagline (Build starts at 200ms, For and Impact follow, Impact's letters end at 1600ms), plus a 300ms pause before the headline starts
 		const STAGGER = 80;
 		const DURATION = 600; // long enough that the fade reads as a fade
 		const GAP = 300; // pause after the headline, and again after the next heading

@@ -73,6 +73,8 @@ const isHome = Astro.url.pathname.replace(/\/$/, '') === base;
 					// Delay between lines and the length of each fade, in ms (keep DURATION in sync with global.css)
 					const STAGGER = 40;
 					const DURATION = 350;
+					// Blocks marked data-reveal-after (the About headshot) get a longer, gentler fade than the text lines
+					const AFTER_DURATION = 400;
 					const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 					// Outermost text blocks in root, skipping blocks nested in another (e.g. the paragraphs inside the password form)
@@ -112,7 +114,13 @@ const isHome = Astro.url.pathname.replace(/\/$/, '') === base;
 						const blocks = findBlocks(root);
 						const originals = new Map();
 						const pieces = [];
+						// Blocks marked data-reveal-after (e.g. the About headshot) fade in once the lines above have finished
+						const after = [];
 						for (const block of blocks) {
+							if (block.hasAttribute('data-reveal-after')) {
+								after.push(block);
+								continue;
+							}
 							if (block.matches(WHOLE)) {
 								pieces.push(block);
 								continue;
@@ -144,6 +152,13 @@ const isHome = Astro.url.pathname.replace(/\/$/, '') === base;
 							block.style.setProperty('--marker-delay', first.style.animationDelay);
 							block.setAttribute('data-reveal-marker', '');
 						}
+						// The after-blocks start once the last line has finished fading in (its delay plus DURATION)
+						const afterDelay = Math.max(0, line * STAGGER + DURATION);
+						for (const block of after) {
+							block.style.animationDelay = `${afterDelay}ms`;
+							block.style.animationDuration = `${AFTER_DURATION}ms`;
+							block.setAttribute('data-reveal-line', '');
+						}
 						for (const block of blocks) block.removeAttribute('data-reveal-pending');
 
 						// Once everything has faded in, put the original markup back so nothing is left over from the animation
@@ -154,7 +169,8 @@ const isHome = Astro.url.pathname.replace(/\/$/, '') === base;
 							}
 							for (const [block, nodes] of originals) block.replaceChildren(...nodes);
 							for (const { el } of measured) el.removeAttribute('data-reveal-line');
-						}, line * STAGGER + DURATION + 100);
+							for (const block of after) block.removeAttribute('data-reveal-line');
+						}, Math.max(line * STAGGER + DURATION, after.length ? afterDelay + AFTER_DURATION : 0) + 100);
 					};
 
 					if (reduceMotion) return;

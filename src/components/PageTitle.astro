@@ -20,5 +20,14 @@ const { as: Tag = 'h1' } = Astro.props;
 	/* Type styling comes from the shared .page-heading class in global.css; this only sets the spacing */
 	.page-title {
 		margin-block: calc(var(--space-4) * 0.75) 1.25rem;
+		/* Always one line: a long title (like About's) extends past the content width instead of wrapping */
+		white-space: nowrap;
+	}
+
+	/* Below the content width there's no room to extend, so the title wraps again rather than running off the screen */
+	@media (max-width: 72rem) {
+		.page-title {
+			white-space: normal;
+		}
 	}
 </style>

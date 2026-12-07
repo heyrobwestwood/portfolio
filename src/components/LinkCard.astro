@@ -2,6 +2,9 @@
 // Linked card shared by the home page (Where I Do My Best Work, Leadership & Impact Snapshot) and the Work page.
 // On hover or keyboard focus the card floats up and glows softly, its title sweeps to amber, and its link text gets the
 // header-link treatment. Render it inside an <li>; the page sets the grid and resets the li's card styling.
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+
 interface Props {
 	title: string;
 	/** Text at the bottom of the card, e.g. "See case study" */
@@ -14,17 +17,21 @@ interface Props {
 	meta?: string;
 	/** Show the image slot at the top of the card */
 	image?: boolean;
+	/** The image to show in the image slot. Without it the slot shows the placeholder. */
+	imageSrc?: ImageMetadata;
 	/** Large number-style title (e.g. "$93M") instead of the phrase-sized one */
 	big?: boolean;
 }
 
-const { title, cta, href, label, meta, image = false, big = false } = Astro.props;
+const { title, cta, href, label, meta, image = false, imageSrc, big = false } = Astro.props;
 const Tag = href ? 'a' : 'div';
 ---
 
 <Tag class="card" href={href}>
-	{image && (
-		/* Image slot: shows a neutral placeholder; swap the div for an <img class="card-image"> and it fills the same box */
+	{imageSrc ? (
+		<Image class="card-image" src={imageSrc} alt="" />
+	) : image && (
+		/* Image slot: shows a neutral placeholder until an imageSrc is passed in */
 		<div class="card-image" aria-hidden="true">
 			<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" /><circle cx="8.5" cy="8.5" r="1.5" /><path d="m21 15-5-5L5 21" /></svg>
 		</div>
@@ -68,13 +75,17 @@ const Tag = href ? 'a' : 'div';
 		padding-top: var(--space-6);
 	}
 
-	/* Edge to edge at the top of the card, with its top corners following the card's rounded corners */
-	.card-image {
+	/* Edge to edge at the top of the card, with its top corners following the card's rounded corners.
+	   The real image (img.card-image, from astro:assets) sits outside this component's scoped styles, so it is matched globally.
+	   Its height is auto so the 16/10 box sets the height, and object-fit crops the photo to fill it. */
+	.card-image,
+	:global(img.card-image) {
 		display: flex;
 		flex: none;
 		align-items: center;
 		justify-content: center;
 		width: 100%;
+		height: auto;
 		aspect-ratio: 16 / 10;
 		margin-bottom: var(--space-6);
 		object-fit: cover;

@@ -98,7 +98,7 @@
 
 :root[data-theme='dark'] {
 	color-scheme: dark;
-	--color-bg: var(--bg-override, #121212);
+	--color-bg: var(--bg-override, #1d1d1d);
 	--color-surface: #1a1a1a;
 	--color-text: var(--copy-override, #ededed);
 	--color-muted: #9a9a9a;
@@ -150,20 +150,6 @@ body {
 
 main {
 	flex: 1;
-}
-
-/* Dark mode only: neutral dark gray at the top fading to near black, on a slight tilt, fixed to the viewport.
-   Light mode is a plain off-white background.
-   Declared after the base body rule so it overrides its background. */
-:root[data-theme='dark'] body {
-	background: linear-gradient(172deg, #1c1c1c 0%, #0a0a0a 100%) no-repeat;
-	background-attachment: fixed;
-}
-
-/* A background color applied or saved with the Background swatch replaces the gradient with a flat color.
-   (The picker sets --bg-override inline on <html>, which is what this matches.) */
-:root[data-theme='dark'][style*='--bg-override'] body {
-	background: var(--color-bg);
 }
 
 /* Sub copy: small, light, muted supporting text. Used for the card link lines ("My approach to design", "See case study"),
