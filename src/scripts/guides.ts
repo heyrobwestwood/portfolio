@@ -1,5 +1,5 @@
-// Guides: a layout inspector toggled from the header. While on, every element on screen gets a 0.5px grey bounding box and a small
-// badge at its top right naming the element as it appears in the code (tag, id and classes, e.g. "section#employers.snapshot.container").
+// Guides: a layout inspector toggled from the header. While on, every element on screen gets a 0.5px grey bounding box. Elements we have
+// named (given an id) also get a magenta badge at the top right, showing just the id (e.g. "employers").
 //
 // The boxes live in one fixed overlay, not on the elements themselves, so turning Guides on never changes the page's layout or
 // clipping. The overlay is redrawn (once per frame at most) on scroll, resize, and whenever the page changes, which also covers the
@@ -8,19 +8,11 @@
 const SKIP = new Set(['SCRIPT', 'STYLE', 'TEMPLATE', 'NOSCRIPT', 'LINK', 'META', 'TITLE', 'HEAD', 'BR', 'WBR']);
 const OVERLAY_ID = 'guides-overlay';
 const GREY = '#8a8a8a';
+const MAGENTA = '#ff00ff'; // badge color (only elements named with an id get a badge)
 
 let overlay: HTMLElement | null = null;
 let frame = 0;
 let observers: { mutation: MutationObserver; resize: ResizeObserver } | null = null;
-
-// The element as written in the code: tag, then #id, then .classes (an svg's class is an attribute, not a string property)
-const describe = (el: Element) => {
-	let name = el.tagName.toLowerCase();
-	if (el.id) name += `#${el.id}`;
-	const classes = el.getAttribute('class')?.trim().split(/\s+/).filter(Boolean);
-	if (classes?.length) name += `.${classes.join('.')}`;
-	return name;
-};
 
 const draw = () => {
 	frame = 0;
@@ -39,10 +31,13 @@ const draw = () => {
 		const box = document.createElement('div');
 		box.style.cssText = `position:absolute;box-sizing:border-box;left:${rect.left}px;top:${rect.top}px;width:${rect.width}px;height:${rect.height}px;border:0.5px solid ${GREY};`;
 
-		const badge = document.createElement('span');
-		badge.textContent = describe(el);
-		badge.style.cssText = `position:absolute;top:0;right:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 3px;font:9px/13px ui-monospace,'SF Mono','Cascadia Code',Menlo,Consolas,monospace;color:#fff;background:${GREY};`;
-		box.append(badge);
+		if (el.id) {
+			const badge = document.createElement('span');
+			// Heading ids end in "-title" (sections point at them with aria-labelledby); the badge shows just the name
+			badge.textContent = el.id.replace(/-title$/, '');
+			badge.style.cssText = `position:absolute;top:0;right:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 3px;font:9px/13px ui-monospace,'SF Mono','Cascadia Code',Menlo,Consolas,monospace;color:#fff;background:${MAGENTA};border-radius:4px;`;
+			box.append(badge);
+		}
 		fragment.append(box);
 	}
 	overlay.replaceChildren(fragment);
