@@ -1,17 +1,36 @@
 ---
-// Email link with a copy-to-clipboard button. Used in the home page hero and the site footer.
+// Email link with a copy-to-clipboard button, used in the site footer. With iconOnly it is just an envelope button that
+// copies the address, used in the header.
 const EMAIL = 'heyrobwestwood@gmail.com';
-const { class: className } = Astro.props;
+const { class: className, iconOnly = false } = Astro.props;
 ---
 
 <span class:list={['email-copy', className]}>
-	<a class="email hover-sweep" href={`mailto:${EMAIL}`}>{EMAIL}</a>
-	<button type="button" class="copy" data-email={EMAIL} aria-label="Copy email address" title="Copy email address">
-		<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+	{!iconOnly && <a class="email hover-sweep" href={`mailto:${EMAIL}`}>{EMAIL}</a>}
+	<button type="button" class:list={['copy', { 'icon-only': iconOnly }]} data-email={EMAIL} aria-label="Copy email address" title="Copy email address">
+		{/* The header rests on an envelope, which turns into the copy icon while the address is showing */}
+		{iconOnly && (
+			<svg class="icon-mail" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+				<rect x="2" y="4" width="20" height="16" rx="2" />
+				<path d="m22 7-10 6L2 7" />
+			</svg>
+		)}
+		<svg class="icon-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width={iconOnly ? 1.5 : 2} stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 			<rect x="9" y="9" width="13" height="13" rx="2" />
 			<path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
 		</svg>
+		{/* Shown briefly after a click, to say the address was copied */}
+		<svg class="icon-thumb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width={iconOnly ? 1.5 : 2} stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+			<path d="M7 10v12" />
+			<path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z" />
+		</svg>
 	</button>
+	{/* The header's address, a mailto link hidden until the envelope is moused over. It follows the button so Tab goes from one to the other. */}
+	{iconOnly && (
+		<span class="slide-out">
+			<span class="address"><a class="hover-sweep" href={`mailto:${EMAIL}`}>{EMAIL}</a></span>
+		</span>
+	)}
 </span>
 
 <style>
@@ -22,7 +41,7 @@ const { class: className } = Astro.props;
 	}
 
 	.copy {
-		display: inline-flex;
+		display: inline-grid;
 		align-items: center;
 		justify-content: center;
 		margin-left: var(--space-2);
@@ -37,9 +56,93 @@ const { class: className } = Astro.props;
 		transition: color var(--transition);
 	}
 
+	/* The icons are stacked in one cell so they can crossfade */
 	.copy svg {
+		grid-area: 1 / 1;
 		width: 1em;
 		height: 1em;
+		transition: opacity 200ms ease, transform 200ms ease;
+	}
+
+	/* The thumbs up waits out of sight, and takes the copy icon's place just after a click */
+	.copy .icon-thumb,
+	.copy.copied .icon-copy {
+		opacity: 0;
+		transform: scale(0.8);
+	}
+
+	.copy.copied .icon-thumb {
+		opacity: 1;
+		transform: none;
+	}
+
+	/* No text line beside it, so keep the wrapper from adding line height that would push the icon off center */
+	.email-copy:has(.icon-only) {
+		position: relative;
+		display: inline-flex;
+	}
+
+	/* A window ending at the envelope's left edge. The address waits just past that edge, out of sight, and slides left into it,
+	   so it looks like it comes out from under the icon. */
+	.slide-out {
+		position: absolute;
+		top: 50%;
+		right: 100%;
+		overflow: hidden;
+		transform: translateY(-50%);
+		pointer-events: none;
+	}
+
+	.address {
+		display: block;
+		/* Room around the link for its keyboard focus ring, which the window would otherwise clip */
+		padding: var(--space-2);
+		font-size: 1rem;
+		font-weight: 300;
+		white-space: nowrap;
+		pointer-events: auto;
+		/* Covers any menu links it slides over on narrow screens */
+		background: var(--color-bg);
+		transform: translateX(100%);
+		/* Hidden once it has slid back */
+		visibility: hidden;
+		transition: transform 0.3s ease-out, visibility 0.3s;
+	}
+
+	.address a {
+		--rest: var(--color-muted);
+	}
+
+	/* The address stays out while the mouse is on the icon or on the address itself (both are inside the wrapper), or while
+	   either has keyboard focus */
+	.email-copy:has(.icon-only):is(:hover, :has(:focus-visible)) .address {
+		transform: translateX(0);
+		visibility: visible;
+	}
+
+	/* The header: the envelope at rest, the copy icon while the address is showing */
+	.icon-only .icon-copy,
+	.email-copy:has(.icon-only):is(:hover, :has(:focus-visible)) .icon-mail {
+		opacity: 0;
+		transform: scale(0.8);
+	}
+
+	.email-copy:has(.icon-only):is(:hover, :has(:focus-visible)) .icon-copy {
+		opacity: 1;
+		transform: none;
+	}
+
+	/* Just after a click the header shows only the thumbs up, whether or not the mouse is still there. The longer selector
+	   outranks the hover rules above. */
+	.email-copy:has(.icon-only) .copy.icon-only.copied :is(.icon-mail, .icon-copy) {
+		opacity: 0;
+		transform: scale(0.8);
+	}
+
+	/* The header's button: the same size as the light/dark toggle beside it */
+	.copy.icon-only {
+		margin-left: 0;
+		font-size: 1.25rem;
 	}
 
 	.copy:hover,
@@ -52,10 +155,13 @@ const { class: className } = Astro.props;
 <script>
 	// Astro bundles this once per page, so every copy button on the page is wired up here
 	document.querySelectorAll<HTMLButtonElement>('.email-copy .copy').forEach((button) => {
+		let timer: number | undefined;
 		button.addEventListener('click', async () => {
 			await navigator.clipboard.writeText(button.dataset.email ?? '');
 			button.classList.add('copied');
-			setTimeout(() => button.classList.remove('copied'), 1500);
+			// A second click restarts the 1.5 seconds
+			clearTimeout(timer);
+			timer = window.setTimeout(() => button.classList.remove('copied'), 1500);
 		});
 	});
 </script>

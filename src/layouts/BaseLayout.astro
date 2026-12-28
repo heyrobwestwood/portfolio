@@ -45,6 +45,10 @@ const isHome = Astro.url.pathname.replace(/\/$/, '') === base;
 				try {
 					if (localStorage.getItem('edit') === 'on') document.documentElement.dataset.edit = 'on';
 				} catch {}
+				// The header row with the Edit and Guides switches, hidden with its eye button. The key must match TOOLBAR_KEY in Header.astro.
+				try {
+					if (localStorage.getItem('toolbar') === 'hidden') document.documentElement.dataset.toolbar = 'hidden';
+				} catch {}
 				// Colors applied with the swatch pickers: storage key -> CSS property. Light and dark mode each have their own set,
 				// stored as "<key>-<theme>"; ColorSwatches.astro swaps them when the theme is toggled. Must match the list in that component.
 				for (const [key, prop] of [['primary', '--color-primary'], ['secondary', '--color-secondary'], ['copy', '--copy-override'], ['accent', '--accent-override'], ['background', '--bg-override']]) {
@@ -183,7 +187,7 @@ const isHome = Astro.url.pathname.replace(/\/$/, '') === base;
 		)}
 		<footer class="site-footer">
 			<div class="container footer-row">
-				<p>© {new Date().getFullYear()} Robert Westwood</p>
+				<p>© 2027 Robert Westwood</p>
 				<EmailCopy />
 			</div>
 		</footer>

@@ -38,7 +38,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 	<PasswordGate spaced>
 		<section class="intro container" id="about">
 			<p class="tagline"><span class="tagline-text"><span class="tagline-word" style="--w:0">Design</span> <span class="tagline-word" style="--w:1">for</span> <span class="tagline-word tagline-accent" style="--w:2"><span class="tagline-letter" style="--l:0">i</span><span class="tagline-letter" style="--l:1">m</span><span class="tagline-letter" style="--l:2">p</span><span class="tagline-letter" style="--l:3">a</span><span class="tagline-letter" style="--l:4">c</span><span class="tagline-letter" style="--l:5">t</span></span></span></p>
-			<h1 id="highlight"><span class="line">I am an Experience Design Architect, AI builder, and team leader. </span><span class="line">I transform complex systems into intuitive, human-centered experiences. </span><span class="line">My focus is to scale and mentor high-velocity teams that ship the right work.</span></h1>
+			<h1 id="highlight"><span class="line">I am a principal experience designer, AI product builder, and team leader. </span><span class="line">I tackle the hard problems in complex systems with high-impact solutions. </span><span class="line">My focus is to scale and mentor high-velocity teams that ship the right work.</span></h1>
 		</section>
 		<section class="snapshot container" aria-labelledby="passions-title">
 			<h2 id="passions-title">Where I do my best work</h2>
@@ -235,6 +235,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 					</li>
 				))}
 			</ul>
+			<p class="section-link"><a class="sub-copy hover-sweep" href={`${base}/credentials/`}>See work experience</a></p>
 		</section>
 	</PasswordGate>
 </BaseLayout>
@@ -294,8 +295,8 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 		opacity: 0;
 	}
 
-	/* The sections further down stay hidden until the script reveals them as they scroll into view */
-	:global(.reveal-anim) .intro + .snapshot ~ .snapshot:not(.revealed) :is(h2, .snapshot-card) {
+	/* The sections further down stay hidden until the script schedules their reveal */
+	:global(.reveal-anim) .intro + .snapshot ~ .snapshot:not(.revealed) :is(h2, .snapshot-card, .section-link) {
 		opacity: 0;
 	}
 
@@ -337,7 +338,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 		width: 100%;
 		max-width: none;
 		margin-block: 0 var(--space-6);
-		font-size: 3rem;
+		font-size: 46px;
 	}
 
 	/* Each sentence's own text is painted from a two-tone gradient: amber on the left, its resting color on the right.
@@ -481,6 +482,15 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 		flex: 0 0 calc((100% - (var(--cols) - 1) * var(--space-4)) / var(--cols));
 		padding: 0;
 		background: none;
+	}
+
+	/* The link under the logos: styled like the card links (.sub-copy, resting in the secondary text color) */
+	.section-link {
+		margin: var(--space-6) 0 0;
+	}
+
+	.section-link a {
+		--rest: var(--color-sub);
 	}
 
 	.employer-icon {
@@ -639,7 +649,6 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 		if (!h1 || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 		const START = 1600 + 300; // the tagline (Design starts at 200ms, For and Impact follow, Impact's letters end at 1600ms), plus a 300ms pause before the headline starts
 		const STAGGER = 80;
-		const SENTENCE_PAUSE = 600; // extra wait before each sentence after the first
 		const DURATION = 600; // long enough that the fade reads as a fade
 		const GAP = 300; // pause after the headline, and again after the next heading
 		const root = document.documentElement;
@@ -650,8 +659,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 			const lines = [...h1.querySelectorAll<HTMLElement>('.line')];
 			const originals = lines.map((line) => [...line.childNodes].map((n) => n.cloneNode(true)));
 			const words: HTMLElement[] = [];
-			const sentences: number[] = []; // each word's sentence, 0 for the first
-			for (const [sentence, line] of lines.entries()) {
+			for (const line of lines) {
 				const text = line.firstChild as Text;
 				const fragment = document.createDocumentFragment();
 				for (const part of text.data.split(/(\s+)/)) {
@@ -667,7 +675,6 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 					word.style.webkitTextFillColor = 'var(--rest)';
 					fragment.append(word);
 					words.push(word);
-					sentences.push(sentence);
 				}
 				line.style.backgroundImage = 'none';
 				line.replaceChildren(fragment);
@@ -687,13 +694,13 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 			words.forEach((word, i) => {
 				word.animate([{ opacity: 0 }, { opacity: 1 }], {
 					duration: DURATION,
-					delay: START + timings[i] * STAGGER + sentences[i] * SENTENCE_PAUSE,
+					delay: START + timings[i] * STAGGER,
 					easing: 'ease-out',
 					fill: 'backwards',
 				});
 			});
 			// Then the first section: its heading after a pause, and its cards after another
-			const headlineEnd = START + row * STAGGER + (lines.length - 1) * SENTENCE_PAUSE + DURATION;
+			const headlineEnd = START + row * STAGGER + DURATION;
 			const next = document.querySelector<HTMLElement>('.intro + .snapshot');
 			const drop = (el: Element, delay: number) => {
 				el.animate(
@@ -707,31 +714,19 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 			// Returns how many ms from now the section has finished appearing.
 			const revealSection = (section: HTMLElement, delay: number) => {
 				const heading = section.querySelector('h2');
-				const cards = section.querySelectorAll('.snapshot-card');
+				const cards = section.querySelectorAll('.snapshot-card, .section-link');
 				const stagger = Number(section.dataset.stagger) || STAGGER;
 				if (heading) drop(heading, delay);
 				cards.forEach((card, i) => drop(card, delay + GAP + i * stagger));
 				section.classList.add('revealed');
 				return delay + GAP + (cards.length - 1) * stagger + DURATION;
 			};
-			// When the section on screen last finishes appearing: the next section waits for it, so the sections always come in one after another
-			let busyUntil = 0;
-			if (next) busyUntil = performance.now() + revealSection(next, headingDelay);
-			// The sections below reveal the same way as they scroll into view (each waiting for the one before it, even if several are already visible)
+			// The sections below follow the same way without waiting to be scrolled to, each starting a pause after the one before finishes
+			let finished = next ? revealSection(next, headingDelay) : headlineEnd;
 			const later = document.querySelectorAll<HTMLElement>('.intro + .snapshot ~ .snapshot');
-			const observer = new IntersectionObserver(
-				(entries) => {
-					for (const entry of entries) {
-						if (!entry.isIntersecting) continue;
-						observer.unobserve(entry.target);
-						const wait = busyUntil - performance.now();
-						const delay = wait > 0 ? wait + GAP : 0;
-						busyUntil = performance.now() + revealSection(entry.target as HTMLElement, delay);
-					}
-				},
-				{ rootMargin: '0px 0px -10% 0px' },
-			);
-			later.forEach((section) => observer.observe(section));
+			later.forEach((section) => {
+				finished = revealSection(section, finished + GAP);
+			});
 			root.classList.remove('intro-anim');
 			setTimeout(() => {
 				lines.forEach((line, i) => {
