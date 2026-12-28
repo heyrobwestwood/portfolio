@@ -3,9 +3,34 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import FlipCard from '../components/FlipCard.astro';
 import LinkCard from '../components/LinkCard.astro';
 import PasswordGate from '../components/PasswordGate.astro';
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
 import approachImage from '../../assets/card_title_1.jpg';
 import workImage from '../../assets/card_title_2.jpg';
 import teachingImage from '../../assets/card_title_3.jpg';
+// Every image in assets/logos, by path. Each logo has three: logo_NAME_bw.png (shown at rest), logo_NAME.png (color, shown on rollover) and
+// dark/logo_NAME.png (the color one with its black parts turned white, shown on rollover in dark mode; made by scripts/make-dark-logos.mjs).
+const logoFiles = import.meta.glob<ImageMetadata>('../../assets/logos/**/*.png', { eager: true, import: 'default' });
+const logoFile = (file: string) => logoFiles[`../../assets/logos/${file}.png`];
+const employers = [
+	{ name: 'Autodesk', slug: 'autodesk', url: 'https://www.autodesk.com' },
+	{ name: 'Unity', slug: 'unity', url: 'https://unity.com' },
+	{ name: 'Disney', slug: 'disney', url: 'https://www.disney.com' },
+	{ name: 'Marvel', slug: 'marvel', url: 'https://www.marvel.com' },
+	{ name: 'Hasbro', slug: 'hasbro', url: 'https://www.hasbro.com' },
+	{ name: 'Warhammer', slug: 'warhammer', url: 'https://www.warhammer.com' },
+	{ name: 'Kabam', slug: 'kabam', url: 'https://www.kabam.com' },
+	{ name: 'Best Buy', slug: 'bestbuy', url: 'https://www.bestbuy.ca' },
+	{ name: 'Canada', slug: 'canada', url: 'https://www.canada.ca' },
+	{ name: 'Diageo', slug: 'diageo', url: 'https://www.diageo.com' },
+	{ name: 'ECU', slug: 'ecu', url: 'https://www.ecuad.ca' },
+	{ name: 'VFS', slug: 'vfs', url: 'https://vfs.edu' },
+].map(({ slug, ...employer }) => ({
+	...employer,
+	logo: logoFile(`logo_${slug}_bw`),
+	hoverLogo: logoFile(`logo_${slug}`),
+	hoverLogoDark: logoFile(`dark/logo_${slug}`),
+}));
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 ---
 
@@ -177,6 +202,20 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 						</figcaption>
 					</figure>
 				</li>
+			</ul>
+		</section>
+		<section class="snapshot container" id="employers" aria-labelledby="employers-title">
+			<h2 id="employers-title">Proud to have partnered with these organizations</h2>
+			<ul class="snapshot-grid employers">
+				{employers.map(({ name, url, logo, hoverLogo, hoverLogoDark }) => (
+					<li class="snapshot-card">
+						<a class:list={['employer-icon', hoverLogo && 'has-hover']} href={url} target="_blank" rel="noopener noreferrer" aria-label={`${name} (opens in a new tab)`}>
+							<Image class="logo-idle" src={logo} alt="" />
+							{hoverLogo && <Image class="logo-hover" src={hoverLogo} alt="" />}
+							{hoverLogoDark && <Image class="logo-hover-dark" src={hoverLogoDark} alt="" />}
+						</a>
+					</li>
+				))}
 			</ul>
 		</section>
 	</PasswordGate>
@@ -410,9 +449,104 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 		border: 0;
 	}
 
+	/* Employers: two rows of six logos, each row 128px tall */
+	/* A wrapping row of logos, not a grid, so a short last row is centered instead of sitting at the left. No space between the rows. */
+	.snapshot-grid.employers {
+		--cols: 6;
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		row-gap: 0;
+	}
+
+	.employers .snapshot-card {
+		flex: 0 0 calc((100% - (var(--cols) - 1) * var(--space-4)) / var(--cols));
+		padding: 0;
+		background: none;
+	}
+
+	.employer-icon {
+		height: 128px;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+	}
+
+	.employer-icon img {
+		/* 80%: the logos are 20% smaller than the cell they sit centered in */
+		max-width: 80%;
+		max-height: 80%;
+		object-fit: contain;
+	}
+
+	/* A logo with a hover version: the idle (black and white) and hover (color) images are stacked in one cell and crossfade on mouse over */
+	.employer-icon.has-hover {
+		display: grid;
+		/* One cell exactly the size of the box (not the image's own size), so max-height: 100% keeps the logo inside it and centered */
+		grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+		place-items: center;
+	}
+
+	.employer-icon.has-hover img {
+		grid-area: 1 / 1;
+		/* 300ms: twice the site's usual 150ms transition */
+		transition: opacity 300ms ease, transform 300ms ease;
+	}
+
+	/* On mouse over the logo (both versions, so they stay together) lifts slightly */
+	.employer-icon.has-hover:is(:hover, :focus-visible) img {
+		transform: translateY(-4px);
+	}
+
+	.employer-icon.has-hover .logo-hover,
+	.employer-icon.has-hover .logo-hover-dark,
+	.employer-icon.has-hover:is(:hover, :focus-visible) .logo-idle {
+		opacity: 0;
+	}
+
+	.employer-icon.has-hover:is(:hover, :focus-visible) .logo-hover,
+	.employer-icon.has-hover:is(:hover, :focus-visible) .logo-hover-dark {
+		opacity: 1;
+	}
+
+	/* Light mode rolls over to the color logo; dark mode to its dark version (black and near-black parts turned white), so only one of the two is ever in the cell */
+	.employer-icon .logo-hover-dark,
+	:global(:root[data-theme='dark']) .employer-icon .logo-hover {
+		display: none;
+	}
+
+	:global(:root[data-theme='dark']) .employer-icon .logo-hover-dark {
+		display: block;
+	}
+
+	/* Dark mode: the black-and-white (idle) logos are black artwork, so invert them to white. */
+	:global(:root[data-theme='dark']) .employer-icon .logo-idle {
+		filter: invert(1);
+	}
+
+	/* Light mode: the resting logos are 20% see-through (not while rolled over, when they fade out to the color version) */
+	:global(:root:not([data-theme='dark'])) .employer-icon:not(:is(:hover, :focus-visible)) .logo-idle {
+		opacity: 0.8;
+	}
+
+	/* Dark mode: the resting logos are 36% see-through (20%, then 20% of what was left: 0.8 x 0.8 = 0.64 opacity), not while rolled over, when they fade out to the color version */
+	:global(:root[data-theme='dark']) .employer-icon:not(:is(:hover, :focus-visible)) .logo-idle {
+		opacity: 0.64;
+	}
+
+	/* Each logo is a link: keyboard focus shows the same color and lift as mouse over, plus a ring in the primary color */
+	.employer-icon:focus-visible {
+		outline: 2px solid var(--color-primary);
+		outline-offset: 2px;
+	}
+
 	@media (max-width: 60rem) {
 		.snapshot-grid {
 			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+
+		.snapshot-grid.employers {
+			--cols: 4;
 		}
 	}
 
@@ -429,6 +563,10 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 		.snapshot-grid.cols-3,
 		.snapshot-grid.cols-3.expertise {
 			grid-template-columns: 1fr;
+		}
+
+		.snapshot-grid.employers {
+			--cols: 3;
 		}
 	}
 </style>

@@ -41,6 +41,15 @@ const currentPath = Astro.url.pathname.replace(/\/?$/, '/');
 						<span class="opt opt-on">On</span>
 					</button>
 				</li>
+				<li class="edit-item">
+					{/* Guides: draws a bounding box and a code-name badge around every element (src/scripts/guides.ts) */}
+					<span class="edit-label">Guides</span>
+					<button type="button" class="edit-toggle guides-toggle" role="switch" aria-checked="false" aria-label="Guides">
+						<span class="thumb" aria-hidden="true"></span>
+						<span class="opt opt-off">Off</span>
+						<span class="opt opt-on">On</span>
+					</button>
+				</li>
 			</ul>
 		</nav>
 		<div class="header-end">
@@ -62,6 +71,8 @@ const currentPath = Astro.url.pathname.replace(/\/?$/, '/');
 </div>
 
 <script>
+	import { setGuides } from '../scripts/guides';
+
 	// The key must match the theme script in BaseLayout.astro, which applies the saved theme before the first paint
 	const THEME_KEY = 'theme';
 	const root = document.documentElement;
@@ -99,6 +110,14 @@ const currentPath = Astro.url.pathname.replace(/\/?$/, '/');
 			else localStorage.removeItem(EDIT_KEY);
 		} catch {}
 		syncEdit();
+	});
+
+	// Guides: not remembered between visits, so the page always opens clean
+	const guidesToggle = document.querySelector<HTMLButtonElement>('.guides-toggle');
+	guidesToggle?.addEventListener('click', () => {
+		const on = guidesToggle.getAttribute('aria-checked') !== 'true';
+		guidesToggle.setAttribute('aria-checked', String(on));
+		setGuides(on);
 	});
 
 	toggle?.addEventListener('click', () => {
@@ -202,6 +221,19 @@ const currentPath = Astro.url.pathname.replace(/\/?$/, '/');
 
 	:global(:root[data-edit='on']) .edit-toggle .opt-on {
 		color: var(--color-bg);
+	}
+
+	/* The Guides switch has no saved state on <html>, so its On look follows its own aria-checked */
+	.guides-toggle[aria-checked='true'] .opt-on {
+		color: var(--color-bg);
+	}
+
+	.guides-toggle[aria-checked='true'] .opt-off {
+		color: var(--color-muted);
+	}
+
+	.guides-toggle[aria-checked='true'] .thumb {
+		transform: translateX(100%);
 	}
 
 	.thumb {
