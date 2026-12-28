@@ -37,7 +37,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 <BaseLayout>
 	<PasswordGate spaced>
 		<section class="intro container" id="about">
-			<p class="tagline"><span class="tagline-text"><span class="tagline-word" style="--w:0">Build</span> <span class="tagline-word" style="--w:1">for</span> <span class="tagline-word tagline-accent" style="--w:2"><span class="tagline-letter" style="--l:0">i</span><span class="tagline-letter" style="--l:1">m</span><span class="tagline-letter" style="--l:2">p</span><span class="tagline-letter" style="--l:3">a</span><span class="tagline-letter" style="--l:4">c</span><span class="tagline-letter" style="--l:5">t</span></span></span></p>
+			<p class="tagline"><span class="tagline-text"><span class="tagline-word" style="--w:0">Design</span> <span class="tagline-word" style="--w:1">for</span> <span class="tagline-word tagline-accent" style="--w:2"><span class="tagline-letter" style="--l:0">i</span><span class="tagline-letter" style="--l:1">m</span><span class="tagline-letter" style="--l:2">p</span><span class="tagline-letter" style="--l:3">a</span><span class="tagline-letter" style="--l:4">c</span><span class="tagline-letter" style="--l:5">t</span></span></span></p>
 			<h1><span class="line">I am an Experience Design Architect, AI builder, and team leader. </span><span class="line">I transform complex systems into intuitive, human-centered experiences. </span><span class="line">My focus is to scale and mentor high-velocity teams that ship the right work.</span></h1>
 		</section>
 		<section class="snapshot container" aria-labelledby="passions-title">
@@ -619,7 +619,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 	function revealHeadline() {
 		const h1 = document.querySelector<HTMLElement>('.intro h1');
 		if (!h1 || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-		const START = 1600 + 300; // the tagline (Build starts at 200ms, For and Impact follow, Impact's letters end at 1600ms), plus a 300ms pause before the headline starts
+		const START = 1600 + 300; // the tagline (Design starts at 200ms, For and Impact follow, Impact's letters end at 1600ms), plus a 300ms pause before the headline starts
 		const STAGGER = 80;
 		const DURATION = 600; // long enough that the fade reads as a fade
 		const GAP = 300; // pause after the headline, and again after the next heading
