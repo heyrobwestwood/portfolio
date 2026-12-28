@@ -46,7 +46,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 				<li class="snapshot-card">
 					<LinkCard
 						href={`${base}/approach/`}
-						title="Solving complexity through design craft"
+						title="Solving complexity through craft"
 						cta="My approach to design"
 							imageSrc={approachImage}
 						image
@@ -64,7 +64,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 				<li class="snapshot-card">
 					<LinkCard
 						href={`${base}/teaching/`}
-						title="Helping teams and individuals level-up"
+						title="Helping teams level-up & scale"
 						cta="Shaping design culture"
 							imageSrc={teachingImage}
 						image
@@ -73,7 +73,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 			</ul>
 		</section>
 		<section class="snapshot container" aria-labelledby="expertise-title">
-			<h2 id="expertise-title">Design Expertise &amp; Signature Strengths</h2>
+			<h2 id="expertise-title">Signature Strengths</h2>
 			<ul class="snapshot-grid cols-3 expertise">
 				<li class="snapshot-card">
 					<FlipCard
@@ -127,12 +127,30 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 		</section>
 		<section class="snapshot container" aria-labelledby="snapshot-title">
 			<h2 id="snapshot-title">Leadership &amp; Impact Snapshot</h2>
-			<ul class="snapshot-grid linked-cards">
+			<ul class="snapshot-grid cols-3 linked-cards">
+				<li class="snapshot-card">
+					<LinkCard
+						href={`${base}/work/`}
+						title="1st"
+						label="AI-native platform experience architected and delivered at Autodesk, pioneering intelligent workflows at enterprise scale."
+						cta="See case study"
+						big
+					/>
+				</li>
+				<li class="snapshot-card">
+					<LinkCard
+						href={`${base}/work/`}
+						title="6 ICs"
+						label="Led and mentored to deliver Autodesk Flow, the new cloud frontier for the Media & Entertainment industry."
+						cta="See case study"
+						big
+					/>
+				</li>
 				<li class="snapshot-card">
 					<LinkCard
 						href={`${base}/work/`}
 						title="$93M"
-						label="Revenue lift from rapidly scaling Best Buy's pickup experience during COVID-19."
+						label="Annualized revenue lift from rapidly scaling Best Buy's pickup experience during COVID-19."
 						cta="See case study"
 						big
 					/>
