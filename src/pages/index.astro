@@ -204,7 +204,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 				</li>
 			</ul>
 		</section>
-		<section class="snapshot container" id="employers" aria-labelledby="employers-title">
+		<section class="snapshot container" id="employers" data-stagger="150" aria-labelledby="employers-title">
 			<h2 id="employers-title">Proud to have partnered with these organizations</h2>
 			<ul class="snapshot-grid employers">
 				{employers.map(({ name, url, logo, hoverLogo, hoverLogoDark }) => (
@@ -682,27 +682,30 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 			};
 			const headingDelay = headlineEnd + GAP;
 			// Every section uses this same sequence: the heading, a pause, then the cards one after another
-			const revealSection = (section: Element, delay: number) => {
+			// A section can set its own gap between cards with data-stagger (the Employers logos come in a little slower, one at a time).
+			// Returns how many ms from now the section has finished appearing.
+			const revealSection = (section: HTMLElement, delay: number) => {
 				const heading = section.querySelector('h2');
 				const cards = section.querySelectorAll('.snapshot-card');
+				const stagger = Number(section.dataset.stagger) || STAGGER;
 				if (heading) drop(heading, delay);
-				cards.forEach((card, i) => drop(card, delay + GAP + i * STAGGER));
+				cards.forEach((card, i) => drop(card, delay + GAP + i * stagger));
 				section.classList.add('revealed');
+				return delay + GAP + (cards.length - 1) * stagger + DURATION;
 			};
-			let firstEnd = 0;
-			if (next) {
-				revealSection(next, headingDelay);
-				firstEnd = performance.now() + headingDelay + GAP + (next.querySelectorAll('.snapshot-card').length - 1) * STAGGER + DURATION;
-			}
-			// The sections below reveal the same way as they scroll into view (waiting for the first section if they are already visible)
-			const later = document.querySelectorAll('.intro + .snapshot ~ .snapshot');
+			// When the section on screen last finishes appearing: the next section waits for it, so the sections always come in one after another
+			let busyUntil = 0;
+			if (next) busyUntil = performance.now() + revealSection(next, headingDelay);
+			// The sections below reveal the same way as they scroll into view (each waiting for the one before it, even if several are already visible)
+			const later = document.querySelectorAll<HTMLElement>('.intro + .snapshot ~ .snapshot');
 			const observer = new IntersectionObserver(
 				(entries) => {
 					for (const entry of entries) {
 						if (!entry.isIntersecting) continue;
 						observer.unobserve(entry.target);
-						const wait = firstEnd - performance.now();
-						revealSection(entry.target, wait > 0 ? wait + GAP : 0);
+						const wait = busyUntil - performance.now();
+						const delay = wait > 0 ? wait + GAP : 0;
+						busyUntil = performance.now() + revealSection(entry.target as HTMLElement, delay);
 					}
 				},
 				{ rootMargin: '0px 0px -10% 0px' },
