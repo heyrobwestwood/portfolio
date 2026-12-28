@@ -79,7 +79,7 @@
 	/* The swatch pickers (ColorSwatches.astro) set --bg-override, --copy-override and --accent-override for the current theme only;
 	   light and dark each have their own set, and these fallbacks are the saved defaults. */
 	--color-bg: var(--bg-override, #f0f0ee);
-	--color-surface: #f1f1f1;
+	--color-surface: #fefefe;
 	--color-text: var(--copy-override, #15151f);
 	--color-muted: #4a4a4a;
 	/* Secondary text: card link lines, "Flip for more", quote credits, Experience dates (the Accent swatch) */
