@@ -8,10 +8,13 @@ import type { ImageMetadata } from 'astro';
 import approachImage from '../../assets/card_title_1.jpg';
 import workImage from '../../assets/card_title_2.jpg';
 import teachingImage from '../../assets/card_title_3.jpg';
+import characterImage from '../../assets/logos/character_rob.png';
 // Every image in assets/logos, by path. Each logo has three: logo_NAME_bw.png (shown at rest), logo_NAME.png (color, shown on rollover) and
 // dark/logo_NAME.png (the color one with its black parts turned white, shown on rollover in dark mode; made by scripts/make-dark-logos.mjs).
 const logoFiles = import.meta.glob<ImageMetadata>('../../assets/logos/**/*.png', { eager: true, import: 'default' });
 const logoFile = (file: string) => logoFiles[`../../assets/logos/${file}.png`];
+// The cartoon's eyes-closed version, shown on mouse over. Undefined (and so no swap) until the file is in assets/logos.
+const blinkImage = logoFile('character_rob_blink');
 const employers = [
 	{ name: 'Autodesk', slug: 'autodesk', url: 'https://www.autodesk.com' },
 	{ name: 'Unity', slug: 'unity', url: 'https://unity.com' },
@@ -38,7 +41,14 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 	<PasswordGate spaced>
 		<section class="intro container" id="about">
 			<p class="tagline"><span class="tagline-text"><span class="tagline-word" style="--w:0">Design</span> <span class="tagline-word" style="--w:1">for</span> <span class="tagline-word tagline-accent" style="--w:2"><span class="tagline-letter" style="--l:0">i</span><span class="tagline-letter" style="--l:1">m</span><span class="tagline-letter" style="--l:2">p</span><span class="tagline-letter" style="--l:3">a</span><span class="tagline-letter" style="--l:4">c</span><span class="tagline-letter" style="--l:5">t</span></span></span></p>
-			<h1 id="highlight"><span class="line">I am a principal experience designer, AI product builder, and team leader. </span><span class="line">I tackle the hard problems in complex systems with high-impact solutions. </span><span class="line">My focus is to scale and mentor high-velocity teams that ship the right work.</span></h1>
+			<div class="highlight-row">
+				{/* Fun mode (header toggle) only */}
+				<span class:list={['character', blinkImage && 'has-blink']}>
+					<Image class="character-open" src={characterImage} width={448} alt="Cartoon of Rob" loading="eager" />
+					{blinkImage && <Image class="character-blink" src={blinkImage} width={448} alt="" loading="eager" />}
+				</span>
+				<h1 id="highlight"><span class="line line-fun">Hi, I'm Rob. I'm a principal experience designer, AI product builder, and team leader. </span><span class="line line-plain">I'm a principal experience designer, AI product builder, and team leader. </span><span class="line">I tackle the hard problems in complex environments with high-&#8288;impact solutions. </span><span class="line">From&nbsp;hands-&#8288;on product creation to scaling high-&#8288;velocity design teams, I help organizations ship the right work.</span></h1>
+			</div>
 		</section>
 		<section class="snapshot container" aria-labelledby="passions-title">
 			<h2 id="passions-title">Where I do my best work</h2>
@@ -248,7 +258,8 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 	.intro {
 		/* Space above the tagline: 15% off, four times, from the 3.75rem that would match the gap between it and the headline */
 		padding-top: 1.96rem;
-		padding-bottom: var(--space-section);
+		/* 15% off, twice, from the space between the sections below (0.85 x 0.85), then 26px less */
+		padding-bottom: calc(var(--space-section) * 0.7225 - 26px);
 	}
 
 	/* Large all-caps tagline between the page title and the headline, in a fixed dark gray */
@@ -343,7 +354,106 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 		width: 100%;
 		max-width: none;
 		margin-block: 0 var(--space-6);
-		font-size: 46px;
+		font-size: 42px;
+		line-height: 50px;
+	}
+
+	/* Wider on desktop, so "high-velocity" fits on one line */
+	@media (min-width: 60rem) {
+		.intro h1 {
+			width: calc(100% + 2rem);
+		}
+	}
+
+	/* Fun mode: the cartoon sits to the left of the headline */
+	.character {
+		display: none;
+	}
+
+	:global(:root[data-fun='on']) .highlight-row {
+		display: flex;
+		align-items: flex-start;
+		gap: var(--space-6);
+	}
+
+	/* On load it's in place before the headline starts to appear (keep delay + duration under START in the script below) */
+	:global(:root[data-fun='on']) .character {
+		/* Both versions are stacked in one cell so one can replace the other */
+		display: grid;
+		flex: none;
+		width: clamp(5rem, 20cqw, 14rem);
+		animation: character-in 500ms ease-out 1300ms backwards;
+	}
+
+	/* Switched on after the page loaded: no need to wait */
+	:global(:root[data-fun-live]) .character {
+		animation-delay: 0ms;
+	}
+
+	.character img {
+		grid-area: 1 / 1;
+		width: 100%;
+		height: auto;
+		/* Trims a faint strip along the image's left edge. On the image itself, so the trim turns with it. */
+		clip-path: inset(0 0 0 1.5%);
+		/* Both versions share the timing, so a mouse over mid-tilt swaps them at the same angle */
+		animation: character-tilt 9s ease-in-out infinite;
+	}
+
+	/* Still most of the time, with a slow, slight tilt now and then: one way, later the other */
+	@keyframes character-tilt {
+		0%, 20%, 45%, 70%, 95%, 100% {
+			rotate: 0deg;
+		}
+		32.5% {
+			rotate: 3deg;
+		}
+		82.5% {
+			rotate: -2deg;
+		}
+	}
+
+	/* Mouse over swaps to the blink instantly, and back again on mouse off */
+	.character-blink,
+	.character.has-blink:hover .character-open {
+		opacity: 0;
+	}
+
+	.character.has-blink:hover .character-blink {
+		opacity: 1;
+	}
+
+	@keyframes character-in {
+		from {
+			opacity: 0;
+			transform: scale(0.8);
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		:global(:root[data-fun='on']) .character,
+		.character img {
+			animation: none;
+		}
+	}
+
+	:global(:root[data-fun='on']) .intro h1 {
+		flex: 1;
+		width: auto;
+		min-width: 0;
+		font-size: 32px;
+		/* The same proportion as the 50px lines on the 42px text */
+		line-height: 38px;
+	}
+
+	/* The first sentence comes in two versions: Fun mode's opens with a greeting */
+	.line-fun,
+	:global(:root[data-fun='on']) .line-plain {
+		display: none;
+	}
+
+	:global(:root[data-fun='on']) .line-fun {
+		display: inline;
 	}
 
 	/* Each sentence's own text is painted from a two-tone gradient: amber on the left, its resting color on the right.
@@ -661,7 +771,8 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 		// Hides the first section below until the headline has finished (see .intro-anim in the styles)
 		root.classList.add('intro-anim', 'reveal-anim');
 		const run = () => {
-			const lines = [...h1.querySelectorAll<HTMLElement>('.line')];
+			// Only the sentences on screen (one version of the first is always hidden)
+			const lines = [...h1.querySelectorAll<HTMLElement>('.line')].filter((line) => line.getClientRects().length);
 			const originals = lines.map((line) => [...line.childNodes].map((n) => n.cloneNode(true)));
 			const words: HTMLElement[] = [];
 			for (const line of lines) {

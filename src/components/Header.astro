@@ -1,13 +1,14 @@
 ---
 import ColorSwatches from './ColorSwatches.astro';
 import EmailCopy from './EmailCopy.astro';
+import logoRw from '../../assets/logos/logo_rw.png';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 
 const links = [
 	{ label: 'Approach', href: `${base}/approach/` },
 	{ label: 'Work', href: `${base}/work/` },
-	{ label: 'Education', href: `${base}/teaching/` },
+	{ label: 'Teaching', href: `${base}/teaching/` },
 	{ label: 'Experience', href: `${base}/credentials/` },
 	{ label: 'Profile', href: `${base}/about/` },
 ];
@@ -20,10 +21,24 @@ const currentPath = Astro.url.pathname.replace(/\/?$/, '/');
 <div class="header-stack">
 <header class="site-header">
 	<div class="container inner">
-		<a class="wordmark hover-sweep" href={`${base}/`}>Robert Westwood</a>
+		<a class="wordmark hover-sweep" href={`${base}/`}>
+			<span class="wordmark-text">Robert Westwood</span>
+			{/* Fun mode swaps the name for this logo. It's painted through the image as a mask, so it can change color. */}
+			<span class="wordmark-logo" role="img" aria-label="Robert Westwood" style={`--logo: url("${logoRw.src}")`}></span>
+		</a>
 		<span class="divider" aria-hidden="true">|</span>
 		<nav aria-label="Primary">
-			<ul>
+			{/* Fun mode only: the menu links slide out from this button on mouse over or keyboard focus */}
+			<button type="button" class="menu-toggle" aria-label="Menu" aria-controls="primary-menu">
+				<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true">
+					<rect x="3" y="3" width="7" height="7" rx="1" />
+					<rect x="14" y="3" width="7" height="7" rx="1" />
+					<rect x="3" y="14" width="7" height="7" rx="1" />
+					<rect x="14" y="14" width="7" height="7" rx="1" />
+				</svg>
+			</button>
+			<div class="menu-clip">
+			<ul id="primary-menu">
 				{links.map(({ label, href }) => (
 					<li>
 						{currentPath === href ? (
@@ -34,6 +49,7 @@ const currentPath = Astro.url.pathname.replace(/\/?$/, '/');
 					</li>
 				))}
 			</ul>
+			</div>
 		</nav>
 		<div class="header-end">
 			<EmailCopy iconOnly />
@@ -54,6 +70,17 @@ const currentPath = Astro.url.pathname.replace(/\/?$/, '/');
 					<path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z" />
 				</svg>
 			</button>
+			{/* Hides the Edit and Guides row under the menu; it becomes a closed eye that brings the row back */}
+			<button type="button" class="toolbar-toggle" aria-label="Hide toolbar" title="Hide toolbar">
+				<svg class="icon-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+					<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" />
+					<circle cx="12" cy="12" r="3" />
+				</svg>
+				<svg class="icon-eye-closed" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+					<path d="M2 9c2.5 3.5 6 5.5 10 5.5s7.5-2 10-5.5" />
+					<path d="m4.5 12-2 2.5M9 14.3l-.8 3M15 14.3l.8 3M19.5 12l2 2.5" />
+				</svg>
+			</button>
 		</div>
 	</div>
 	{/* The Edit and Guides switches, on their own row under the menu, left-aligned with the page content */}
@@ -63,10 +90,11 @@ const currentPath = Astro.url.pathname.replace(/\/?$/, '/');
 			<li class="slide">
 				<div class="slide-clip">
 					<div class="slide-content">
+						{import.meta.env.DEV && <span class="gate-notice">DEVELOPMENT</span>}
 						<div class="edit-item">
-							{/* Edit mode: shows the color swatches (ColorSwatches.astro) when on */}
-							<span class="edit-label">Edit</span>
-							<button type="button" class="edit-toggle" role="switch" aria-checked="false" aria-label="Edit mode">
+							{/* Fun: swaps the name in the header for the logo */}
+							<span class="edit-label">Fun</span>
+							<button type="button" class="edit-toggle fun-toggle" role="switch" aria-checked="false" aria-label="Fun">
 								<span class="thumb" aria-hidden="true"></span>
 								<span class="opt opt-off">Off</span>
 								<span class="opt opt-on">On</span>
@@ -81,22 +109,17 @@ const currentPath = Astro.url.pathname.replace(/\/?$/, '/');
 								<span class="opt opt-on">On</span>
 							</button>
 						</div>
-						{import.meta.env.DEV && <span class="gate-notice">Local dev mode</span>}
+						<div class="edit-item">
+							{/* Edit mode: shows the color swatches (ColorSwatches.astro) when on */}
+							<span class="edit-label">Edit</span>
+							<button type="button" class="edit-toggle edit-mode-toggle" role="switch" aria-checked="false" aria-label="Edit mode">
+								<span class="thumb" aria-hidden="true"></span>
+								<span class="opt opt-off">Off</span>
+								<span class="opt opt-on">On</span>
+							</button>
+						</div>
 					</div>
 				</div>
-			</li>
-			<li class="eye-item">
-				{/* Hides this row, leaving a closed eye that brings it back */}
-				<button type="button" class="toolbar-toggle" aria-label="Hide toolbar" title="Hide toolbar">
-					<svg class="icon-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-						<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" />
-						<circle cx="12" cy="12" r="3" />
-					</svg>
-					<svg class="icon-eye-closed" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-						<path d="M2 9c2.5 3.5 6 5.5 10 5.5s7.5-2 10-5.5" />
-						<path d="m4.5 12-2 2.5M9 14.3l-.8 3M15 14.3l.8 3M19.5 12l2 2.5" />
-					</svg>
-				</button>
 			</li>
 		</ul>
 	</div>
@@ -117,7 +140,7 @@ const currentPath = Astro.url.pathname.replace(/\/?$/, '/');
 
 	// Edit mode: data-edit on <html> ("on" or absent), remembered between visits. The key must match the inline script in BaseLayout.astro.
 	const EDIT_KEY = 'edit';
-	const editToggle = document.querySelector<HTMLButtonElement>('.edit-toggle');
+	const editToggle = document.querySelector<HTMLButtonElement>('.edit-mode-toggle');
 
 	const syncEdit = () => editToggle?.setAttribute('aria-checked', String(root.dataset.edit === 'on'));
 	syncEdit();
@@ -145,6 +168,26 @@ const currentPath = Astro.url.pathname.replace(/\/?$/, '/');
 		syncEdit();
 	};
 	editToggle?.addEventListener('click', () => setEdit(root.dataset.edit !== 'on'));
+
+	// Fun: data-fun on <html> ("on" or absent), off until switched on, then remembered between visits. The key must match the
+	// inline script in BaseLayout.astro.
+	const FUN_KEY = 'fun';
+	const funToggle = document.querySelector<HTMLButtonElement>('.fun-toggle');
+	const syncFun = () => funToggle?.setAttribute('aria-checked', String(root.dataset.fun === 'on'));
+	syncFun();
+
+	funToggle?.addEventListener('click', () => {
+		const on = root.dataset.fun !== 'on';
+		// Tells the home page its cartoon can appear at once, without the delay it has on page load
+		root.dataset.funLive = 'true';
+		if (on) root.dataset.fun = 'on';
+		else delete root.dataset.fun;
+		try {
+			if (on) localStorage.setItem(FUN_KEY, 'on');
+			else localStorage.removeItem(FUN_KEY);
+		} catch {}
+		syncFun();
+	});
 
 	// Guides: not remembered between visits, so the page always opens clean
 	const guidesToggle = document.querySelector<HTMLButtonElement>('.guides-toggle');
@@ -214,6 +257,9 @@ const currentPath = Astro.url.pathname.replace(/\/?$/, '/');
 	}
 
 	.site-header {
+		/* Above the edit bar, which comes after it, so the open hamburger menu isn't covered */
+		position: relative;
+		z-index: 1;
 		background: color-mix(in srgb, var(--color-bg) 85%, transparent);
 		-webkit-backdrop-filter: blur(12px);
 		backdrop-filter: blur(12px);
@@ -232,9 +278,107 @@ const currentPath = Astro.url.pathname.replace(/\/?$/, '/');
 		letter-spacing: 0.02em;
 	}
 
+	/* The logo takes the name's place while Fun is on */
+	.wordmark-logo,
+	:global(:root[data-fun='on']) .wordmark-text {
+		display: none;
+	}
+
+	:global(:root[data-fun='on']) .wordmark-logo {
+		display: block;
+		position: relative;
+		top: 10px;
+		height: 2.75rem;
+		aspect-ratio: 325 / 256;
+		background-color: var(--color-text);
+		-webkit-mask: var(--logo) center / contain no-repeat;
+		mask: var(--logo) center / contain no-repeat;
+		transition: background-color 0.3s ease;
+	}
+
+	:global(:root[data-fun='on']) .wordmark:is(:hover, :focus-visible) .wordmark-logo {
+		background-color: var(--color-primary);
+	}
+
 	.divider {
 		color: var(--color-muted);
 		font-weight: 300;
+	}
+
+	/* Fun mode: the menu and icons drop by the same 10px as the logo, so they stay centered on it. The row below moves
+	   down with them so it doesn't run into the icons. */
+	:global(:root[data-fun='on']) nav,
+	:global(:root[data-fun='on']) .header-end {
+		position: relative;
+		top: 10px;
+	}
+
+	:global(:root[data-fun='on']) .toggles {
+		margin-top: calc(var(--space-4) * -1 + 10px);
+	}
+
+	/* Fun mode: no divider, no hover underline under the logo, and the links slide out from a four-square button */
+	:global(:root[data-fun='on']) .divider,
+	:global(:root[data-fun='on']) .wordmark::after,
+	.menu-toggle {
+		display: none;
+	}
+
+	/* The nav spans the hidden links too, so it ignores the mouse itself: only the button (and then the links) respond */
+	:global(:root[data-fun='on']) nav {
+		display: flex;
+		align-items: center;
+		pointer-events: none;
+	}
+
+	:global(:root[data-fun='on']) .menu-toggle {
+		display: inline-flex;
+		padding: var(--space-1);
+		color: var(--color-muted);
+		background: none;
+		border: 0;
+		border-radius: var(--radius);
+		cursor: pointer;
+		pointer-events: auto;
+		transition: color var(--transition);
+	}
+
+	.menu-toggle svg {
+		width: 1.5rem;
+		height: 1.5rem;
+		transition: transform 0.3s ease;
+	}
+
+	:global(:root[data-fun='on']) nav:is(:hover, :has(:focus-visible)) .menu-toggle {
+		color: var(--color-primary);
+	}
+
+	:global(:root[data-fun='on']) nav:is(:hover, :has(:focus-visible)) .menu-toggle svg {
+		transform: rotate(90deg);
+	}
+
+	/* A window starting at the button's right edge. The links wait just left of it, out of sight, and slide right into view. */
+	:global(:root[data-fun='on']) .menu-clip {
+		overflow: hidden;
+	}
+
+	:global(:root[data-fun='on']) nav ul {
+		margin: 0;
+		/* Room for focus rings, which the window would otherwise clip */
+		padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
+		white-space: nowrap;
+		transform: translateX(-100%);
+		visibility: hidden;
+		transition: transform 0.4s ease-in-out, visibility 0.4s;
+	}
+
+	:global(:root[data-fun='on']) nav:is(:hover, :has(:focus-visible)) .menu-clip {
+		pointer-events: auto;
+	}
+
+	:global(:root[data-fun='on']) nav:is(:hover, :has(:focus-visible)) ul {
+		transform: none;
+		visibility: visible;
 	}
 
 	ul {
@@ -246,8 +390,10 @@ const currentPath = Astro.url.pathname.replace(/\/?$/, '/');
 	}
 
 	.toggles {
-		margin: 0;
-		padding-bottom: var(--space-3);
+		/* Pulled up under the menu row, which leaves a gap below its own text */
+		margin: calc(var(--space-4) * -1) 0 0;
+		/* No gap below, so the swatch row sits right under the Edit and Guides row */
+		padding-bottom: 0;
 	}
 
 	/* Edit switch: "Edit" label, then a two-option pill with Off on the left and On on the right. The thumb slides under the active option. */
@@ -295,24 +441,24 @@ const currentPath = Astro.url.pathname.replace(/\/?$/, '/');
 
 	/* The inactive option is muted; the active one sits on the thumb */
 	.edit-toggle .opt-on,
-	:global(:root[data-edit='on']) .edit-toggle .opt-off {
+	:global(:root[data-edit='on']) .edit-mode-toggle .opt-off {
 		color: var(--color-muted);
 	}
 
-	:global(:root[data-edit='on']) .edit-toggle .opt-on {
+	:global(:root[data-edit='on']) .edit-mode-toggle .opt-on {
 		color: var(--color-bg);
 	}
 
-	/* The Guides switch has no saved state on <html>, so its On look follows its own aria-checked */
-	.guides-toggle[aria-checked='true'] .opt-on {
+	/* The Guides and Fun switches take their On look from their own aria-checked */
+	:is(.guides-toggle, .fun-toggle)[aria-checked='true'] .opt-on {
 		color: var(--color-bg);
 	}
 
-	.guides-toggle[aria-checked='true'] .opt-off {
+	:is(.guides-toggle, .fun-toggle)[aria-checked='true'] .opt-off {
 		color: var(--color-muted);
 	}
 
-	.guides-toggle[aria-checked='true'] .thumb {
+	:is(.guides-toggle, .fun-toggle)[aria-checked='true'] .thumb {
 		transform: translateX(100%);
 	}
 
@@ -327,7 +473,7 @@ const currentPath = Astro.url.pathname.replace(/\/?$/, '/');
 		transition: transform 150ms ease;
 	}
 
-	:global(:root[data-edit='on']) .thumb {
+	:global(:root[data-edit='on']) .edit-mode-toggle .thumb {
 		transform: translateX(100%);
 	}
 
@@ -344,7 +490,7 @@ const currentPath = Astro.url.pathname.replace(/\/?$/, '/');
 		color: var(--color-primary);
 	}
 
-	/* Right-hand end of the header: the copy-email button, the LinkedIn link and the theme toggle */
+	/* Right-hand end of the header: the copy-email button, the LinkedIn link, the theme toggle and the eye */
 	.header-end {
 		display: flex;
 		align-items: center;
@@ -405,22 +551,21 @@ const currentPath = Astro.url.pathname.replace(/\/?$/, '/');
 		opacity: 0.25;
 	}
 
-	/* The row slides shut to the left, carrying the eye with it, and slides open again. A one-column grid going from 1fr to
-	   0fr animates the item from its content's width to nothing. */
+	/* The eye button slides the row out to the right and back in from the right */
 	.toggles {
 		gap: 0;
+		justify-content: flex-end;
 	}
 
 	.slide {
 		display: grid;
 		grid-template-columns: 1fr;
-		transition: grid-template-columns 400ms ease-in-out;
 	}
 
-	/* Clips the content as the column narrows. The block padding and matching negative margin leave room for focus rings. */
+	/* Clips the content as it slides out to the right. The block padding and matching negative margin leave room for focus rings. */
 	.slide-clip {
 		display: flex;
-		/* Pinned to the right, so the content travels left with the eye instead of being wiped from the right */
+		/* Pinned to the right, so the content starts at the right edge and slides out past it */
 		justify-content: flex-end;
 		min-width: 0;
 		margin-block: calc(var(--space-2) * -1);
@@ -429,31 +574,22 @@ const currentPath = Astro.url.pathname.replace(/\/?$/, '/');
 		transition: visibility 400ms;
 	}
 
+	/* The content slides right, out of the clip's right edge, and comes back in from there */
 	.slide-content {
 		display: flex;
 		flex: none;
 		align-items: center;
 		gap: var(--space-6);
-		/* The space before the eye, inside the sliding part so it closes up too */
-		padding-right: var(--space-6);
+		transition: transform 400ms ease-in-out;
 	}
 
-	.eye-item {
-		transition: margin-left 400ms ease-in-out;
-	}
-
-	:global(:root[data-toolbar='hidden']) .slide {
-		grid-template-columns: 0fr;
+	:global(:root[data-toolbar='hidden']) .slide-content {
+		transform: translateX(100%);
 	}
 
 	/* Out of the tab order once it has slid shut */
 	:global(:root[data-toolbar='hidden']) .slide-clip {
 		visibility: hidden;
-	}
-
-	/* The eye's padding is pulled out so its icon sits on the left edge of the page content */
-	:global(:root[data-toolbar='hidden']) .eye-item {
-		margin-left: calc(var(--space-1) * -1);
 	}
 
 	.theme-toggle {

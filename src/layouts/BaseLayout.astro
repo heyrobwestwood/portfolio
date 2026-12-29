@@ -49,6 +49,10 @@ const isHome = Astro.url.pathname.replace(/\/$/, '') === base;
 				try {
 					if (localStorage.getItem('toolbar') === 'hidden') document.documentElement.dataset.toolbar = 'hidden';
 				} catch {}
+				// Fun mode (header toggle). The key must match FUN_KEY in Header.astro.
+				try {
+					if (localStorage.getItem('fun') === 'on') document.documentElement.dataset.fun = 'on';
+				} catch {}
 				// Colors applied with the swatch pickers: storage key -> CSS property. Light and dark mode each have their own set,
 				// stored as "<key>-<theme>"; ColorSwatches.astro swaps them when the theme is toggled. Must match the list in that component.
 				for (const [key, prop] of [['primary', '--color-primary'], ['secondary', '--color-secondary'], ['copy', '--copy-override'], ['accent', '--accent-override'], ['background', '--bg-override']]) {
