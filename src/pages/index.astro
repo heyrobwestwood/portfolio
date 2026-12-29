@@ -13,7 +13,18 @@ import characterImage from '../../assets/logos/character_rob.png';
 // dark/logo_NAME.png (the color one with its black parts turned white, shown on rollover in dark mode; made by scripts/make-dark-logos.mjs).
 const logoFiles = import.meta.glob<ImageMetadata>('../../assets/logos/**/*.png', { eager: true, import: 'default' });
 const logoFile = (file: string) => logoFiles[`../../assets/logos/${file}.png`];
-// The cartoon's eyes-closed version, shown on mouse over. Undefined (and so no swap) until the file is in assets/logos.
+// The cartoon's layers: the mouth and eyes sit on top of the base face, and on mouse over the squinting eyes replace the open ones
+// The eyebrows: the second pair shows while the mouse is over something interactive
+const browsImage = logoFile('character_rob_eyebrows_1');
+const browsHoverImage = logoFile('character_rob_eyebrows_2');
+const grinImage = logoFile('character_rob_grin');
+// The grin shown while the mouse is over the highlight text
+const grinHoverImage = logoFile('character_rob_grin_2');
+// The open smile, shown in place of the grin for a moment on click
+const smileImage = logoFile('character_rob_smile');
+const eyesImage = logoFile('character_rob_eyes');
+const squintImage = logoFile('character_rob_squint');
+// Eyes closed, shown in place of the open eyes for a moment at a time (see blink in the script below)
 const blinkImage = logoFile('character_rob_blink');
 const employers = [
 	{ name: 'Autodesk', slug: 'autodesk', url: 'https://www.autodesk.com' },
@@ -43,11 +54,19 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 			<p class="tagline"><span class="tagline-text"><span class="tagline-word" style="--w:0">Design</span> <span class="tagline-word" style="--w:1">for</span> <span class="tagline-word tagline-accent" style="--w:2"><span class="tagline-letter" style="--l:0">i</span><span class="tagline-letter" style="--l:1">m</span><span class="tagline-letter" style="--l:2">p</span><span class="tagline-letter" style="--l:3">a</span><span class="tagline-letter" style="--l:4">c</span><span class="tagline-letter" style="--l:5">t</span></span></span></p>
 			<div class="highlight-row">
 				{/* Fun mode (header toggle) only */}
-				<span class:list={['character', blinkImage && 'has-blink']}>
+				<span id="Character" class="character">
 					<Image class="character-open" src={characterImage} width={448} alt="Cartoon of Rob" loading="eager" />
-					{blinkImage && <Image class="character-blink" src={blinkImage} width={448} alt="" loading="eager" />}
+					<Image class="character-brows-1" src={browsImage} width={448} alt="" loading="eager" />
+					<Image class="character-brows-2" src={browsHoverImage} width={448} alt="" loading="eager" />
+					<Image class="character-grin" src={grinImage} width={448} alt="" loading="eager" />
+					<Image class="character-grin-2" src={grinHoverImage} width={448} alt="" loading="eager" />
+					<Image class="character-smile" src={smileImage} width={448} alt="" loading="eager" />
+					<Image class="character-eyes" src={eyesImage} width={448} alt="" loading="eager" />
+					<Image class="character-blink" src={blinkImage} width={448} alt="" loading="eager" />
+					<Image class="character-squint" src={squintImage} width={448} alt="" loading="eager" />
+					{[1, 2, 3].map((n) => <span class={`character-dot dot-${n}`} />)}
 				</span>
-				<h1 id="highlight"><span class="line line-fun">Hi, I'm Rob. I'm a principal experience designer, AI product builder, and team leader. </span><span class="line line-plain">I'm a principal experience designer, AI product builder, and team leader. </span><span class="line">I tackle the hard problems in complex environments with high-&#8288;impact solutions. </span><span class="line">From&nbsp;hands-&#8288;on product creation to scaling high-&#8288;velocity design teams, I help organizations ship the right work.</span></h1>
+				<h1 id="highlight"><span class="line"><span class="greet">Hi, I'm Rob</span>, a principal experience designer, AI&nbsp;product builder, and team leader. </span><br /><span class="line">I tackle the hard problems in complex environments with high-&#8288;impact solutions. </span><br /><span class="line">From&nbsp;hands-&#8288;on building to scaling design teams, I&nbsp;help ship the right work.</span></h1>
 			</div>
 		</section>
 		<section class="snapshot container" aria-labelledby="passions-title">
@@ -356,12 +375,19 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 		margin-block: 0 var(--space-6);
 		font-size: 42px;
 		line-height: 50px;
+		/* Overrides the global balanced wrapping on headings, which leaves lines short of the right edge */
+		text-wrap: wrap;
 	}
 
-	/* Wider on desktop, so "high-velocity" fits on one line */
+	/* Pulled in 14% from the right on desktop (narrow screens keep the full width) */
 	@media (min-width: 60rem) {
 		.intro h1 {
-			width: calc(100% + 2rem);
+			width: 86%;
+		}
+
+		/* Fun mode sizes the headline by flex, so pull it in with a margin instead */
+		:global(:root[data-fun='on']) .intro h1 {
+			margin-right: 14%;
 		}
 	}
 
@@ -373,16 +399,45 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 	:global(:root[data-fun='on']) .highlight-row {
 		display: flex;
 		align-items: flex-start;
-		gap: var(--space-6);
+		gap: calc(clamp(var(--space-6), 5cqw, var(--space-12)) - 5px);
 	}
 
-	/* On load it's in place before the headline starts to appear (keep delay + duration under START in the script below) */
+	/* The dots are placed by their centers, as a share of the cartoon's box, on a slight arc that flattens toward the headline.
+	   They don't tilt with the face. */
+	.character .character-dot {
+		position: absolute;
+		width: 4.5%;
+		aspect-ratio: 1;
+		border-radius: 50%;
+		background: var(--color-primary);
+		/* Centered on its position, then 3px right and 4px lower */
+		translate: calc(-50% + 3px) calc(-50% + 4px);
+	}
+
+	.character .dot-1 {
+		left: 92%;
+		top: 19%;
+	}
+
+	.character .dot-2 {
+		left: 100%;
+		top: 11.5%;
+	}
+
+	.character .dot-3 {
+		left: 109%;
+		top: 7.5%;
+	}
+
+	/* On load it pops in 600ms after the tagline finishes, and is in place well before the headline starts (see START in the script below) */
 	:global(:root[data-fun='on']) .character {
-		/* Both versions are stacked in one cell so one can replace the other */
+		/* The layers are stacked in one cell */
 		display: grid;
+		position: relative;
 		flex: none;
 		width: clamp(5rem, 20cqw, 14rem);
-		animation: character-in 500ms ease-out 1300ms backwards;
+		/* The easing overshoots, so it grows slightly past full size and settles back: a small pop */
+		animation: character-in 500ms cubic-bezier(0.34, 1.8, 0.64, 1) 2200ms backwards;
 	}
 
 	/* Switched on after the page loaded: no need to wait */
@@ -396,7 +451,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 		height: auto;
 		/* Trims a faint strip along the image's left edge. On the image itself, so the trim turns with it. */
 		clip-path: inset(0 0 0 1.5%);
-		/* Both versions share the timing, so a mouse over mid-tilt swaps them at the same angle */
+		/* The layers share the timing, so they stay aligned and a mouse over mid-tilt swaps them at the same angle */
 		animation: character-tilt 9s ease-in-out infinite;
 	}
 
@@ -413,13 +468,62 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 		}
 	}
 
-	/* Mouse over swaps to the blink instantly, and back again on mouse off */
+	/* The eyes, open or blinking, shift a little toward the cursor. --look-x and --look-y run from -1 to 1 (set by the script below);
+	   the percentages are the furthest the eyes travel. */
+	.character .character-eyes,
+	.character .character-blink {
+		translate: calc(var(--look-x, 0) * 2.4%) calc(var(--look-y, 0) * 1.2%);
+		transition: translate 120ms ease-out;
+	}
+
+	/* A blink swaps the open eyes for the closed ones */
 	.character-blink,
-	.character.has-blink:hover .character-open {
+	.character-squint,
+	.character-smile,
+	.character-brows-2,
+	.character-grin-2,
+	.character:is(.smiling, .hovering, .greeting) .character-grin,
+	.character.blinking .character-eyes {
 		opacity: 0;
 	}
 
-	.character.has-blink:hover .character-blink {
+	.character:is(.smiling, .hovering, .greeting) .character-smile,
+	.character.blinking .character-blink {
+		opacity: 1;
+	}
+
+	/* The squint drawing has eyebrows of its own along its top; trim them off, so only its eyes show under the second pair */
+	.character img.character-squint {
+		clip-path: inset(56% 0 0 1.5%);
+	}
+
+	/* Over anything interactive the eyebrows change */
+	.character.hovering .character-brows-1 {
+		opacity: 0;
+	}
+
+	.character.hovering .character-brows-2 {
+		opacity: 1;
+	}
+
+	/* Mouse over the highlight text changes the grin. The smile still wins while it's showing. */
+	.highlight-row:has(.line:hover) .character:not(.smiling, .hovering, .greeting) .character-grin {
+		opacity: 0;
+	}
+
+	.highlight-row:has(.line:hover) .character:not(.smiling, .hovering, .greeting) .character-grin-2 {
+		opacity: 1;
+	}
+
+	/* Mouse over swaps to the squint instantly, and back again on mouse off. After the blink rules, so it wins over a blink. */
+	/* The header logo makes the cartoon squint too */
+	.character:hover :is(.character-eyes, .character-blink, .character-brows-1),
+	:global(:root:has(.wordmark:hover)) .character :is(.character-eyes, .character-blink, .character-brows-1) {
+		opacity: 0;
+	}
+
+	.character:hover :is(.character-squint, .character-brows-2),
+	:global(:root:has(.wordmark:hover)) .character :is(.character-squint, .character-brows-2) {
 		opacity: 1;
 	}
 
@@ -430,8 +534,64 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 		}
 	}
 
+	/* Once the cartoon has fully popped in, the dots pop in one at a time: --after is when the cartoon is done, --n the dot's turn */
+	:global(:root[data-fun='on']) .character .character-dot {
+		animation: dot-in 300ms cubic-bezier(0.34, 1.8, 0.64, 1) calc(var(--after, 2700ms) + var(--n) * 150ms) backwards;
+	}
+
+	/* Switched on after the page loaded, the cartoon pops in straight away */
+	:global(:root[data-fun-live]) .character {
+		--after: 500ms;
+	}
+
+	.character .dot-1 {
+		--n: 0;
+	}
+
+	.character .dot-2 {
+		--n: 1;
+	}
+
+	.character .dot-3 {
+		--n: 2;
+	}
+
+	/* While the cartoon is popping in, it wears the second eyebrows. --after is when it's fully in (also used by the dots).
+	   The tilt is repeated here because this list replaces the one set on every layer. */
+	@media (prefers-reduced-motion: no-preference) {
+		:global(:root[data-fun='on']) .character img.character-brows-1 {
+			animation: character-tilt 9s ease-in-out infinite, layer-off var(--after, 2700ms);
+		}
+
+		:global(:root[data-fun='on']) .character img.character-brows-2 {
+			animation: character-tilt 9s ease-in-out infinite, layer-on var(--after, 2700ms);
+		}
+	}
+
+	@keyframes layer-off {
+		from,
+		to {
+			opacity: 0;
+		}
+	}
+
+	@keyframes layer-on {
+		from,
+		to {
+			opacity: 1;
+		}
+	}
+
+	@keyframes dot-in {
+		from {
+			opacity: 0;
+			scale: 0;
+		}
+	}
+
 	@media (prefers-reduced-motion: reduce) {
 		:global(:root[data-fun='on']) .character,
+		:global(:root[data-fun='on']) .character .character-dot,
 		.character img {
 			animation: none;
 		}
@@ -444,16 +604,6 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 		font-size: 32px;
 		/* The same proportion as the 50px lines on the 42px text */
 		line-height: 38px;
-	}
-
-	/* The first sentence comes in two versions: Fun mode's opens with a greeting */
-	.line-fun,
-	:global(:root[data-fun='on']) .line-plain {
-		display: none;
-	}
-
-	:global(:root[data-fun='on']) .line-fun {
-		display: inline;
 	}
 
 	/* Each sentence's own text is painted from a two-tone gradient: amber on the left, its resting color on the right.
@@ -480,6 +630,11 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 	/* Dark mode: rest in the same light gray as the tagline */
 	:global(:root[data-theme='dark']) .line {
 		--rest: color-mix(in srgb, var(--color-text) 85%, var(--color-bg));
+	}
+
+	.greet {
+		color: var(--color-primary);
+		-webkit-text-fill-color: var(--color-primary);
 	}
 
 	.line:hover {
@@ -741,6 +896,98 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 		window.addEventListener('resize', fit);
 	}
 
+	const MOMENT = 250; // ms: how long a blink or a click's smile lasts
+
+	// Clicking anything interactive swaps the grin for the smile for a moment; the mouse over it keeps the smile until it leaves
+	function smileOnInteraction() {
+		const character = document.querySelector<HTMLElement>('#Character');
+		if (!character) return;
+		const INTERACTIVE = 'a[href], button, input, select, textarea, label, summary, [role="button"], [role="switch"], [tabindex]:not([tabindex="-1"])';
+		let timer = 0;
+		const smile = () => {
+			character.classList.add('smiling');
+			clearTimeout(timer);
+			timer = window.setTimeout(() => character.classList.remove('smiling'), MOMENT);
+		};
+		// Capture phase, so these still fire for elements that stop the event from bubbling
+		window.addEventListener(
+			'click',
+			(event) => {
+				if ((event.target as Element).closest(INTERACTIVE)) smile();
+			},
+			true,
+		);
+		// Every move onto a new element says whether the mouse is now over something interactive
+		window.addEventListener(
+			'pointerover',
+			(event) => character.classList.toggle('hovering', !!(event.target as Element).closest(INTERACTIVE)),
+			true,
+		);
+		// Leaving the window altogether has no element to move onto
+		window.addEventListener(
+			'pointerout',
+			(event) => {
+				if (!event.relatedTarget) character.classList.remove('hovering');
+			},
+			true,
+		);
+	}
+
+	// Blink the cartoon: eyes closed for a moment, then a random wait before the next one
+	function blink() {
+		const character = document.querySelector<HTMLElement>('#Character');
+		if (!character || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+		const MIN_WAIT = 2000;
+		const MAX_WAIT = 6000;
+		const wait = () => {
+			setTimeout(() => {
+				character.classList.add('blinking');
+				setTimeout(() => {
+					character.classList.remove('blinking');
+					wait();
+				}, MOMENT);
+			}, MIN_WAIT + Math.random() * (MAX_WAIT - MIN_WAIT));
+		};
+		wait();
+	}
+
+	// Point the cartoon's eyes toward the mouse
+	function lookAtCursor() {
+		const character = document.querySelector<HTMLElement>('#Character');
+		if (!character || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+		const FULL_LOOK = 300; // px from the eyes at which they reach their furthest
+		let x = 0;
+		let y = 0;
+		let frame = 0;
+		let idle = 0;
+		const IDLE = 1000; // ms without mouse movement before the eyes go back to center
+		// With the variables removed the styles fall back to 0, the drawn position
+		const rest = () => {
+			cancelAnimationFrame(frame);
+			frame = 0;
+			character.style.removeProperty('--look-x');
+			character.style.removeProperty('--look-y');
+		};
+		const look = () => {
+			frame = 0;
+			const rect = character.getBoundingClientRect();
+			if (!rect.width) return; // Fun mode is off
+			// The eyes sit about 60% of the way down the drawing
+			const dx = x - (rect.left + rect.width / 2);
+			const dy = y - (rect.top + rect.height * 0.6);
+			const reach = Math.max(Math.hypot(dx, dy), FULL_LOOK);
+			character.style.setProperty('--look-x', (dx / reach).toFixed(3));
+			character.style.setProperty('--look-y', (dy / reach).toFixed(3));
+		};
+		window.addEventListener('pointermove', (event) => {
+			x = event.clientX;
+			y = event.clientY;
+			if (!frame) frame = requestAnimationFrame(look);
+			clearTimeout(idle);
+			idle = window.setTimeout(rest, IDLE);
+		});
+	}
+
 	// Sweep at a constant speed: a sentence's duration is its total rendered width (all wrapped lines) divided by the speed
 	function sweepDurations() {
 		const SWEEP_SPEED = 2000; // px per second
@@ -762,35 +1009,42 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 	function revealHeadline() {
 		const h1 = document.querySelector<HTMLElement>('.intro h1');
 		if (!h1 || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-		const START = 1600 + 300; // the tagline (Design starts at 200ms, For and Impact follow, Impact's letters end at 1600ms), plus a 300ms pause before the headline starts
+		// The tagline (Design starts at 200ms, For and Impact follow) finishes when Impact's letters end at 1600ms. The headline then
+		// starts after a 300ms pause. In Fun mode the cartoon pops in between (2200ms to 2700ms), so the headline waits until 600ms after that.
+		const START = document.documentElement.dataset.fun === 'on' ? 2700 + 600 : 1600 + 300;
 		const STAGGER = 80;
 		const DURATION = 600; // long enough that the fade reads as a fade
 		const GAP = 300; // pause after the headline, and again after the next heading
 		const root = document.documentElement;
+		// The cartoon smiles from the moment it appears until the headline has finished (its own class, so a click can't end it early)
+		const character = document.querySelector<HTMLElement>('#Character');
+		character?.classList.add('greeting');
 		h1.style.opacity = '0';
 		// Hides the first section below until the headline has finished (see .intro-anim in the styles)
 		root.classList.add('intro-anim', 'reveal-anim');
 		const run = () => {
-			// Only the sentences on screen (one version of the first is always hidden)
-			const lines = [...h1.querySelectorAll<HTMLElement>('.line')].filter((line) => line.getClientRects().length);
+			const lines = [...h1.querySelectorAll<HTMLElement>('.line')];
 			const originals = lines.map((line) => [...line.childNodes].map((n) => n.cloneNode(true)));
 			const words: HTMLElement[] = [];
 			for (const line of lines) {
-				const text = line.firstChild as Text;
 				const fragment = document.createDocumentFragment();
-				for (const part of text.data.split(/(\s+)/)) {
-					if (!part) continue;
-					if (!part.trim()) {
-						fragment.append(part);
-						continue;
+				for (const node of line.childNodes) {
+					// A sentence is plain text, apart from the greeting, which has its own span and color
+					const color = node instanceof Element ? 'var(--color-primary)' : 'var(--rest)';
+					for (const part of (node.textContent ?? '').split(/(\s+)/)) {
+						if (!part) continue;
+						if (!part.trim()) {
+							fragment.append(part);
+							continue;
+						}
+						const word = document.createElement('span');
+						word.textContent = part;
+						// The sentence's text is painted by its own background gradient (transparent fill), which a child's
+						// opacity can't affect. So for the reveal each word paints itself in its resting color instead.
+						word.style.webkitTextFillColor = color;
+						fragment.append(word);
+						words.push(word);
 					}
-					const word = document.createElement('span');
-					word.textContent = part;
-					// The sentence's text is painted by its own background gradient (transparent fill), which a child's
-					// opacity can't affect. So for the reveal each word paints itself in the resting color instead.
-					word.style.webkitTextFillColor = 'var(--rest)';
-					fragment.append(word);
-					words.push(word);
 				}
 				line.style.backgroundImage = 'none';
 				line.replaceChildren(fragment);
@@ -844,6 +1098,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 				finished = revealSection(section, finished + GAP);
 			});
 			root.classList.remove('intro-anim');
+			setTimeout(() => character?.classList.remove('greeting'), headlineEnd);
 			setTimeout(() => {
 				lines.forEach((line, i) => {
 					line.replaceChildren(...originals[i]);
@@ -857,6 +1112,9 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 	whenContentReady(() => {
 		fitTagline();
 		sweepDurations();
+		blink();
+		lookAtCursor();
+		smileOnInteraction();
 		revealHeadline();
 	});
 </script>
