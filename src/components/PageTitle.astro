@@ -1,6 +1,7 @@
 ---
-// Page title shared by every page, with its position locked: the space above it is 75% of the original section spacing,
-// and the page content starts 20px below it. Pages render it as the h1 unless they have their own (the index headline).
+// Page title shared by every page, with its position locked: it starts at the same height as the home page's
+// "Design for impact", and the page content starts 20px below it. Pages render it as the h1 unless they have their own
+// (the index headline).
 interface Props {
 	as?: 'h1' | 'p';
 }
@@ -14,7 +15,8 @@ const { as: Tag = 'h1' } = Astro.props;
 
 <style>
 	.page-title-wrap {
-		padding-top: calc(var(--space-section) * 0.75);
+		/* Lines the top of the letters up with the home page's tagline */
+		padding-top: 1.81rem;
 	}
 
 	/* Type styling comes from the shared .page-heading class in global.css; this only sets the spacing */
