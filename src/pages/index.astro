@@ -9,6 +9,7 @@ import approachImage from '../../assets/card_title_1.jpg';
 import workImage from '../../assets/card_title_2.jpg';
 import teachingImage from '../../assets/card_title_3.jpg';
 import characterImage from '../../assets/logos/character_rob.png';
+import headshot from '../../assets/headshot.jpg';
 // Every image in assets/logos, by path. Each logo has three: logo_NAME_bw.png (shown at rest), logo_NAME.png (color, shown on rollover) and
 // dark/logo_NAME.png (the color one with its black parts turned white, shown on rollover in dark mode; made by scripts/make-dark-logos.mjs).
 const logoFiles = import.meta.glob<ImageMetadata>('../../assets/logos/**/*.png', { eager: true, import: 'default' });
@@ -51,9 +52,9 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 <BaseLayout>
 	<PasswordGate spaced>
 		<section class="intro container" id="about">
-			<p class="tagline"><span class="tagline-text"><span class="tagline-word" style="--w:0">Design</span> <span class="tagline-word" style="--w:1">for</span> <span class="tagline-word tagline-accent" style="--w:2"><span class="tagline-letter" style="--l:0">i</span><span class="tagline-letter" style="--l:1">m</span><span class="tagline-letter" style="--l:2">p</span><span class="tagline-letter" style="--l:3">a</span><span class="tagline-letter" style="--l:4">c</span><span class="tagline-letter" style="--l:5">t</span></span></span></p>
+			<p class="tagline"><span class="tagline-text"><span class="tagline-word" style="--w:0">Build</span> <span class="tagline-word" style="--w:1">for</span> <span class="tagline-word tagline-accent" style="--w:2"><span class="tagline-letter" style="--l:0">i</span><span class="tagline-letter" style="--l:1">m</span><span class="tagline-letter" style="--l:2">p</span><span class="tagline-letter" style="--l:3">a</span><span class="tagline-letter" style="--l:4">c</span><span class="tagline-letter" style="--l:5">t</span></span></span></p>
 			<div class="highlight-row">
-				{/* Fun mode (header toggle) only */}
+				{/* The cartoon is for Fun mode (header toggle) */}
 				<span id="Character" class="character">
 					<Image class="character-open" src={characterImage} width={448} alt="Cartoon of Rob" loading="eager" />
 					<Image class="character-brows-1" src={browsImage} width={448} alt="" loading="eager" />
@@ -64,9 +65,11 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 					<Image class="character-eyes" src={eyesImage} width={448} alt="" loading="eager" />
 					<Image class="character-blink" src={blinkImage} width={448} alt="" loading="eager" />
 					<Image class="character-squint" src={squintImage} width={448} alt="" loading="eager" />
+					{/* Takes the cartoon's place while Fun is off */}
+					<Image class="character-headshot" src={headshot} width={448} alt="Headshot of Robert Westwood" loading="eager" />
 					{[1, 2, 3].map((n) => <span class={`character-dot dot-${n}`} />)}
 				</span>
-				<h1 id="highlight"><span class="line"><span class="greet">Hi, I'm Rob</span>, a principal experience designer, AI&nbsp;product builder, and team leader. </span><br /><span class="line">I tackle the hard problems in complex environments with high-&#8288;impact solutions. </span><br /><span class="line">From&nbsp;hands-&#8288;on building to scaling design teams, I&nbsp;help ship the right work.</span></h1>
+				<h1 id="highlight"><span class="line"><span class="greet">Hi, I'm Rob</span>, a staff experience designer, AI&nbsp;product builder, and team leader. </span><br /><span class="line">I tackle the hard problems in complex environments with high-&#8288;impact solutions. </span><br /><span class="line">From&nbsp;hands-&#8288;on building to scaling design teams, I&nbsp;help ship the right work.</span></h1>
 			</div>
 		</section>
 		<section class="snapshot container" aria-labelledby="passions-title">
@@ -75,7 +78,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 				<li class="snapshot-card">
 					<LinkCard
 						href={`${base}/approach/`}
-						title="Solving complexity through craft"
+						title="Untangling hard problems"
 						cta="My approach to design"
 							imageSrc={approachImage}
 						image
@@ -106,50 +109,50 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 			<ul class="snapshot-grid cols-3 expertise">
 				<li class="snapshot-card">
 					<FlipCard
-						title="Enterprise systems & platform architecture"
-						description="Moving beyond single-screen usability to design cohesive, multi-product ecosystems. Contemporary design leaders must untangle deep technical complexity, establish scalable governance, and architect foundational patterns that allow entire organizations to build consistently."
+							title="Platform & systems architecture"
+						description="I untangle multi-product ecosystems and turn deep technical complexity into clear, scalable architecture. Instead of solving one screen at a time, I build the foundational patterns that let whole organizations ship coherently."
 					>
 						<svg slot="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5 9-5Z" /><path d="m3 13 9 5 9-5" /></svg>
 					</FlipCard>
 				</li>
 				<li class="snapshot-card">
 					<FlipCard
-						title="AI-native workflows & code prototyping"
-						description="Closing the gap between design intent and production reality. Modern leaders do not just oversee static design files; they leverage AI tools to prototype directly in code, validate technical constraints early, and fundamentally accelerate how their teams align and ship."
-					>
-						<svg slot="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m8 7-5 5 5 5" /><path d="m16 7 5 5-5 5" /><path d="m14 4-4 16" /></svg>
-					</FlipCard>
-				</li>
-				<li class="snapshot-card">
-					<FlipCard
-						title="Cross-functional orchestration & team scaling"
-						description="Designing the operational environment as intentionally as the product itself. This requires aligning Product, Engineering, and Architecture triads to eliminate corporate silos, while simultaneously mentoring emerging talent and cultivating a high-velocity, resilient design culture."
-					>
-						<svg slot="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="2" /><circle cx="5" cy="19" r="2" /><circle cx="19" cy="19" r="2" /><path d="M12 7v4m0 0-6 6m6-6 6 6" /></svg>
-					</FlipCard>
-				</li>
-				<li class="snapshot-card">
-					<FlipCard
-						title="Commercial strategy & value realization"
-						description="Speaking the language of the executive suite. Design leadership today requires tying every architectural decision directly to market differentiation, product strategy, and measurable business ROI, rather than treating user empathy in isolation."
-					>
-						<svg slot="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m3 17 6-6 4 4 8-8" /><path d="M15 7h6v6" /></svg>
-					</FlipCard>
-				</li>
-				<li class="snapshot-card">
-					<FlipCard
-						title="Foundational craft & design rigor"
-						description="Setting an uncompromising bar for usability, accessibility, and visual clarity. Even as AI accelerates how quickly teams ship, contemporary leaders anchor their organizations in core human-centered principles, ensuring every interaction remains intuitive, intentional, and built to last."
+						title="Product craft & design rigor"
+						description="Speed means nothing if the product is hard to use. I hold a high bar for usability, accessibility, and visual clarity so every interaction feels intuitive, intentional, and built to last."
 					>
 						<svg slot="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" /></svg>
 					</FlipCard>
 				</li>
 				<li class="snapshot-card">
 					<FlipCard
-						title="Rapid research & continuous validation"
-						description="Replacing slow, siloed research cycles with high-velocity discovery. By embedding lightweight testing and continuous user feedback directly into the build process, leaders pressure-test assumptions early, de-risk product bets, and keep teams tightly aligned with validated human needs."
+						title="AI-native code prototyping"
+						description="I do not stop at static design files. I use AI tools to prototype directly in code, test technical constraints early, and close the gap between design intent and production reality."
+					>
+						<svg slot="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m8 7-5 5 5 5" /><path d="m16 7 5 5-5 5" /><path d="m14 4-4 16" /></svg>
+					</FlipCard>
+				</li>
+				<li class="snapshot-card">
+					<FlipCard
+						title="Rapid discovery & validation"
+						description="I replace slow, siloed research cycles with continuous user feedback embedded directly into the build process. Testing assumptions early keeps teams focused on real problems and de-risks big product bets."
 					>
 						<svg slot="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7" /><path d="m21 21-4.3-4.3" /></svg>
+					</FlipCard>
+				</li>
+				<li class="snapshot-card">
+					<FlipCard
+						title="Cross-functional leadership"
+						description="I design the working environment as intentionally as the product. By aligning Product, Engineering, and Design around shared goals, I break down silos while mentoring designers to level up and ship faster."
+					>
+						<svg slot="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="2" /><circle cx="5" cy="19" r="2" /><circle cx="19" cy="19" r="2" /><path d="M12 7v4m0 0-6 6m6-6 6 6" /></svg>
+					</FlipCard>
+				</li>
+				<li class="snapshot-card">
+					<FlipCard
+						title="Design-driven business impact"
+						description="I connect customer needs directly to commercial outcomes: revenue, adoption, retention, and market differentiation. Design carries the most weight when it shapes product strategy and delivers measurable results for the business."
+					>
+						<svg slot="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m3 17 6-6 4 4 8-8" /><path d="M15 7h6v6" /></svg>
 					</FlipCard>
 				</li>
 			</ul>
@@ -369,12 +372,14 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 		container-type: inline-size;
 	}
 
+	/* The same size and place whether Fun is on or off (it shares the row with the cartoon, see .highlight-row) */
 	.intro h1 {
-		width: 100%;
+		flex: 1;
+		min-width: 0;
 		max-width: none;
 		margin-block: 0 var(--space-6);
-		font-size: 42px;
-		line-height: 50px;
+		font-size: 32px;
+		line-height: 38px;
 		/* Overrides the global balanced wrapping on headings, which leaves lines short of the right edge */
 		text-wrap: wrap;
 	}
@@ -382,21 +387,12 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 	/* Pulled in 14% from the right on desktop (narrow screens keep the full width) */
 	@media (min-width: 60rem) {
 		.intro h1 {
-			width: 86%;
-		}
-
-		/* Fun mode sizes the headline by flex, so pull it in with a margin instead */
-		:global(:root[data-fun='on']) .intro h1 {
 			margin-right: 14%;
 		}
 	}
 
-	/* Fun mode: the cartoon sits to the left of the headline */
-	.character {
-		display: none;
-	}
-
-	:global(:root[data-fun='on']) .highlight-row {
+	/* The cartoon sits to the left of the headline. With Fun off the headshot takes its place, at the same size, so nothing moves. */
+	.highlight-row {
 		display: flex;
 		align-items: flex-start;
 		gap: calc(clamp(var(--space-6), 5cqw, var(--space-12)) - 5px);
@@ -430,12 +426,41 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 	}
 
 	/* On load it pops in 600ms after the tagline finishes, and is in place well before the headline starts (see START in the script below) */
-	:global(:root[data-fun='on']) .character {
+	.character {
 		/* The layers are stacked in one cell */
 		display: grid;
 		position: relative;
 		flex: none;
 		width: clamp(5rem, 20cqw, 14rem);
+		visibility: hidden;
+	}
+
+	/* The headshot keeps its own proportions, with the Profile page's rounded corners. It's taken out of the flow so the
+	   hidden cartoon layers still size the box's width. */
+	.character img.character-headshot {
+		position: absolute;
+		top: 0;
+		left: 0;
+		height: auto;
+		clip-path: none;
+		border-radius: var(--radius);
+		animation: none;
+		visibility: visible;
+	}
+
+	/* With Fun off on desktop, the script below sets the width that makes the headshot as tall as the headline */
+	@media (min-width: 60rem) {
+		:global(:root:not([data-fun='on'])) .character {
+			width: var(--headshot-width, clamp(5rem, 20cqw, 14rem));
+		}
+	}
+
+	:global(:root[data-fun='on']) .character img.character-headshot {
+		display: none;
+	}
+
+	:global(:root[data-fun='on']) .character {
+		visibility: visible;
 		/* The easing overshoots, so it grows slightly past full size and settles back: a small pop */
 		animation: character-in 500ms cubic-bezier(0.34, 1.8, 0.64, 1) 2200ms backwards;
 	}
@@ -597,15 +622,6 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 		}
 	}
 
-	:global(:root[data-fun='on']) .intro h1 {
-		flex: 1;
-		width: auto;
-		min-width: 0;
-		font-size: 32px;
-		/* The same proportion as the 50px lines on the 42px text */
-		line-height: 38px;
-	}
-
 	/* Each sentence's own text is painted from a two-tone gradient: amber on the left, its resting color on the right.
 	   Sliding the gradient recolors the existing text left to right on hover and back on mouse-off.
 	   The sweep has a gentle ease-in-out, and --sweep (set per sentence by the script below) scales its duration to the sentence length so every sentence moves at the same speed. */
@@ -736,6 +752,18 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 		padding: 0;
 		background: none;
 		border: 0;
+	}
+
+	/* The icon sits on its own line above the title, everything left aligned (FlipCard puts it beside the title) */
+	.expertise :global(.front) {
+		grid-template-columns: minmax(0, 1fr);
+		grid-template-rows: auto auto 1fr;
+		justify-items: start;
+		text-align: left;
+	}
+
+	.expertise :global(.icon) {
+		margin: 0 0 var(--space-3);
 	}
 
 	/* Employers: two rows of six logos, each row 128px tall */
@@ -971,7 +999,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 		const look = () => {
 			frame = 0;
 			const rect = character.getBoundingClientRect();
-			if (!rect.width) return; // Fun mode is off
+			if (!rect.width) return;
 			// The eyes sit about 60% of the way down the drawing
 			const dx = x - (rect.left + rect.width / 2);
 			const dy = y - (rect.top + rect.height * 0.6);
@@ -1004,6 +1032,31 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 		if (headline) new ResizeObserver(set).observe(headline);
 	}
 
+	// With Fun off, make the headshot exactly as tall as the headline. A wider headshot narrows the headline, which makes it
+	// taller, so start from nothing and keep widening to match until the height stops changing.
+	function fitHeadshot() {
+		const character = document.querySelector<HTMLElement>('#Character');
+		const image = character?.querySelector<HTMLImageElement>('.character-headshot');
+		const h1 = document.querySelector<HTMLElement>('.intro h1');
+		if (!character || !image || !h1) return;
+		const ratio = Number(image.getAttribute('width')) / Number(image.getAttribute('height'));
+		const fit = () => {
+			character.style.removeProperty('--headshot-width');
+			if (document.documentElement.dataset.fun === 'on' || !matchMedia('(min-width: 60rem)').matches) return;
+			let width = 0;
+			for (let i = 0; i < 20; i++) {
+				character.style.setProperty('--headshot-width', `${width}px`);
+				const next = h1.getBoundingClientRect().height * ratio;
+				if (Math.abs(next - width) < 0.5) break;
+				width = next;
+			}
+		};
+		fit();
+		document.fonts.ready.then(fit);
+		window.addEventListener('resize', fit);
+		new MutationObserver(fit).observe(document.documentElement, { attributeFilter: ['data-fun'] });
+	}
+
 	// Headline reveal: each wrapped line drops in and fades in one after another, then the sections below follow.
 	// Words are wrapped temporarily so each one's line can be measured (same idea as the subpages in BaseLayout), then the original markup is restored.
 	function revealHeadline() {
@@ -1020,6 +1073,12 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 		const character = document.querySelector<HTMLElement>('#Character');
 		character?.classList.add('greeting');
 		h1.style.opacity = '0';
+		// The headshot (Fun off) comes in with the headline's first line
+		const headshotImage = document.querySelector<HTMLElement>('.character-headshot');
+		if (headshotImage) headshotImage.style.opacity = '0';
+		// No hover effects (the color sweep, the dimming, the cartoon's grin) until the text has finished coming in
+		h1.style.pointerEvents = 'none';
+		const INTERACTIVE_PAUSE = 250; // ms after the reveal finishes before the text responds to the mouse
 		// Hides the first section below until the headline has finished (see .intro-anim in the styles)
 		root.classList.add('intro-anim', 'reveal-anim');
 		const run = () => {
@@ -1061,6 +1120,11 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 				return row;
 			});
 			h1.style.opacity = '';
+			if (headshotImage) {
+				headshotImage.style.opacity = '';
+				// The same fade and timing as the words on the first line
+				headshotImage.animate([{ opacity: 0 }, { opacity: 1 }], { duration: DURATION, delay: START, easing: 'ease-out', fill: 'backwards' });
+			}
 			words.forEach((word, i) => {
 				word.animate([{ opacity: 0 }, { opacity: 1 }], {
 					duration: DURATION,
@@ -1105,12 +1169,14 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 					line.style.backgroundImage = '';
 				});
 			}, headlineEnd + 100);
+			setTimeout(() => (h1.style.pointerEvents = ''), headlineEnd + INTERACTIVE_PAUSE);
 		};
 		document.fonts.ready.then(run);
 	}
 
 	whenContentReady(() => {
 		fitTagline();
+		fitHeadshot();
 		sweepDurations();
 		blink();
 		lookAtCursor();

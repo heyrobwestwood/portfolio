@@ -28,16 +28,6 @@ const currentPath = Astro.url.pathname.replace(/\/?$/, '/');
 		</a>
 		<span class="divider" aria-hidden="true">|</span>
 		<nav aria-label="Primary">
-			{/* Fun mode only: the menu links slide out from this button on mouse over or keyboard focus */}
-			<button type="button" class="menu-toggle" aria-label="Menu" aria-controls="primary-menu">
-				<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true">
-					<rect x="3" y="3" width="7" height="7" rx="1" />
-					<rect x="14" y="3" width="7" height="7" rx="1" />
-					<rect x="3" y="14" width="7" height="7" rx="1" />
-					<rect x="14" y="14" width="7" height="7" rx="1" />
-				</svg>
-			</button>
-			<div class="menu-clip">
 			<ul id="primary-menu">
 				{links.map(({ label, href }) => (
 					<li>
@@ -49,7 +39,6 @@ const currentPath = Astro.url.pathname.replace(/\/?$/, '/');
 					</li>
 				))}
 			</ul>
-			</div>
 		</nav>
 		<div class="header-end">
 			<EmailCopy iconOnly />
@@ -257,7 +246,7 @@ const currentPath = Astro.url.pathname.replace(/\/?$/, '/');
 	}
 
 	.site-header {
-		/* Above the edit bar, which comes after it, so the open hamburger menu isn't covered */
+		/* Above the edit bar, which comes after it, so nothing in the header is covered by it */
 		position: relative;
 		z-index: 1;
 		background: color-mix(in srgb, var(--color-bg) 85%, transparent);
@@ -286,8 +275,6 @@ const currentPath = Astro.url.pathname.replace(/\/?$/, '/');
 
 	:global(:root[data-fun='on']) .wordmark-logo {
 		display: block;
-		position: relative;
-		top: 10px;
 		height: 2.75rem;
 		aspect-ratio: 325 / 256;
 		background-color: var(--color-text);
@@ -305,80 +292,20 @@ const currentPath = Astro.url.pathname.replace(/\/?$/, '/');
 		font-weight: 300;
 	}
 
-	/* Fun mode: the menu and icons drop by the same 10px as the logo, so they stay centered on it. The row below moves
-	   down with them so it doesn't run into the icons. */
-	:global(:root[data-fun='on']) nav,
-	:global(:root[data-fun='on']) .header-end {
+	/* The logo, menu and icons sit 10px low, and the row below moves down with them so it doesn't run into the icons.
+	   Applied with Fun on or off, so the header's spacing is the same either way. */
+	.wordmark,
+	.divider,
+	nav,
+	.header-end {
 		position: relative;
 		top: 10px;
 	}
 
-	:global(:root[data-fun='on']) .toggles {
-		margin-top: calc(var(--space-4) * -1 + 10px);
-	}
-
-	/* Fun mode: no divider, no hover underline under the logo, and the links slide out from a four-square button */
+	/* Fun mode: no divider, and no hover underline under the logo */
 	:global(:root[data-fun='on']) .divider,
-	:global(:root[data-fun='on']) .wordmark::after,
-	.menu-toggle {
+	:global(:root[data-fun='on']) .wordmark::after {
 		display: none;
-	}
-
-	/* The nav spans the hidden links too, so it ignores the mouse itself: only the button (and then the links) respond */
-	:global(:root[data-fun='on']) nav {
-		display: flex;
-		align-items: center;
-		pointer-events: none;
-	}
-
-	:global(:root[data-fun='on']) .menu-toggle {
-		display: inline-flex;
-		padding: var(--space-1);
-		color: var(--color-muted);
-		background: none;
-		border: 0;
-		border-radius: var(--radius);
-		cursor: pointer;
-		pointer-events: auto;
-		transition: color var(--transition);
-	}
-
-	.menu-toggle svg {
-		width: 1.5rem;
-		height: 1.5rem;
-		transition: transform 0.3s ease;
-	}
-
-	:global(:root[data-fun='on']) nav:is(:hover, :has(:focus-visible)) .menu-toggle {
-		color: var(--color-primary);
-	}
-
-	:global(:root[data-fun='on']) nav:is(:hover, :has(:focus-visible)) .menu-toggle svg {
-		transform: rotate(90deg);
-	}
-
-	/* A window starting at the button's right edge. The links wait just left of it, out of sight, and slide right into view. */
-	:global(:root[data-fun='on']) .menu-clip {
-		overflow: hidden;
-	}
-
-	:global(:root[data-fun='on']) nav ul {
-		margin: 0;
-		/* Room for focus rings, which the window would otherwise clip */
-		padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
-		white-space: nowrap;
-		transform: translateX(-100%);
-		visibility: hidden;
-		transition: transform 0.4s ease-in-out, visibility 0.4s;
-	}
-
-	:global(:root[data-fun='on']) nav:is(:hover, :has(:focus-visible)) .menu-clip {
-		pointer-events: auto;
-	}
-
-	:global(:root[data-fun='on']) nav:is(:hover, :has(:focus-visible)) ul {
-		transform: none;
-		visibility: visible;
 	}
 
 	ul {
@@ -391,7 +318,7 @@ const currentPath = Astro.url.pathname.replace(/\/?$/, '/');
 
 	.toggles {
 		/* Pulled up under the menu row, which leaves a gap below its own text */
-		margin: calc(var(--space-4) * -1) 0 0;
+		margin: calc(var(--space-4) * -1 + 10px) 0 0;
 		/* No gap below, so the swatch row sits right under the Edit and Guides row */
 		padding-bottom: 0;
 	}
